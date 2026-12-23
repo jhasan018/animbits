@@ -1,0 +1,313 @@
+{
+  "name": "animbits",
+  "version": "1.9.0",
+  "description": "Animation components for custom React and Next.js sites: page transitions, scroll stories, forms and more, with correct Bangla and Indic text.",
+  "license": "MIT",
+  "author": "Jahid Hasan (https://devjahid.vercel.app/)",
+  "homepage": "https://animbits.vercel.app",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./utils": {
+      "types": "./dist/utils.d.ts",
+      "import": "./dist/utils.js"
+    },
+    "./context-cursor": {
+      "types": "./dist/context-cursor.d.ts",
+      "import": "./dist/context-cursor.js"
+    },
+    "./preloader": {
+      "types": "./dist/preloader.d.ts",
+      "import": "./dist/preloader.js"
+    },
+    "./page-transition": {
+      "types": "./dist/page-transition.d.ts",
+      "import": "./dist/page-transition.js"
+    },
+    "./scroll-story": {
+      "types": "./dist/scroll-story.d.ts",
+      "import": "./dist/scroll-story.js"
+    },
+    "./frame-scrub": {
+      "types": "./dist/frame-scrub.d.ts",
+      "import": "./dist/frame-scrub.js"
+    },
+    "./section-minimap": {
+      "types": "./dist/section-minimap.d.ts",
+      "import": "./dist/section-minimap.js"
+    },
+    "./scroll-timeline": {
+      "types": "./dist/scroll-timeline.d.ts",
+      "import": "./dist/scroll-timeline.js"
+    },
+    "./scroll-velocity-text": {
+      "types": "./dist/scroll-velocity-text.d.ts",
+      "import": "./dist/scroll-velocity-text.js"
+    },
+    "./pixel-reveal": {
+      "types": "./dist/pixel-reveal.d.ts",
+      "import": "./dist/pixel-reveal.js"
+    },
+    "./mask-reveal": {
+      "types": "./dist/mask-reveal.d.ts",
+      "import": "./dist/mask-reveal.js"
+    },
+    "./before-after": {
+      "types": "./dist/before-after.d.ts",
+      "import": "./dist/before-after.js"
+    },
+    "./video-scrub-card": {
+      "types": "./dist/video-scrub-card.d.ts",
+      "import": "./dist/video-scrub-card.js"
+    },
+    "./product-360": {
+      "types": "./dist/product-360.d.ts",
+      "import": "./dist/product-360.js"
+    },
+    "./fly-to-cart": {
+      "types": "./dist/fly-to-cart.d.ts",
+      "import": "./dist/fly-to-cart.js"
+    },
+    "./swatch-morph": {
+      "types": "./dist/swatch-morph.d.ts",
+      "import": "./dist/swatch-morph.js"
+    },
+    "./otp-input": {
+      "types": "./dist/otp-input.d.ts",
+      "import": "./dist/otp-input.js"
+    },
+    "./stat-chart": {
+      "types": "./dist/stat-chart.d.ts",
+      "import": "./dist/stat-chart.js"
+    },
+    "./route-map": {
+      "types": "./dist/route-map.d.ts",
+      "import": "./dist/route-map.js"
+    },
+    "./logo-wall": {
+      "types": "./dist/logo-wall.d.ts",
+      "import": "./dist/logo-wall.js"
+    },
+    "./morph-button": {
+      "types": "./dist/morph-button.d.ts",
+      "import": "./dist/morph-button.js"
+    },
+    "./animated-field": {
+      "types": "./dist/animated-field.d.ts",
+      "import": "./dist/animated-field.js"
+    },
+    "./rolling-number": {
+      "types": "./dist/rolling-number.d.ts",
+      "import": "./dist/rolling-number.js"
+    },
+    "./particle-morph": {
+      "types": "./dist/particle-morph.d.ts",
+      "import": "./dist/particle-morph.js"
+    },
+    "./text-dissolve": {
+      "types": "./dist/text-dissolve.d.ts",
+      "import": "./dist/text-dissolve.js"
+    },
+    "./liquid-chrome": {
+      "types": "./dist/liquid-chrome.d.ts",
+      "import": "./dist/liquid-chrome.js"
+    },
+    "./stacked-cards": {
+      "types": "./dist/stacked-cards.d.ts",
+      "import": "./dist/stacked-cards.js"
+    },
+    "./silk-background": {
+      "types": "./dist/silk-background.d.ts",
+      "import": "./dist/silk-background.js"
+    },
+    "./hover-preview": {
+      "types": "./dist/hover-preview.d.ts",
+      "import": "./dist/hover-preview.js"
+    },
+    "./holo-card": {
+      "types": "./dist/holo-card.d.ts",
+      "import": "./dist/holo-card.js"
+    },
+    "./ring-gallery": {
+      "types": "./dist/ring-gallery.d.ts",
+      "import": "./dist/ring-gallery.js"
+    },
+    "./physics-tags": {
+      "types": "./dist/physics-tags.d.ts",
+      "import": "./dist/physics-tags.js"
+    },
+    "./dot-globe": {
+      "types": "./dist/dot-globe.d.ts",
+      "import": "./dist/dot-globe.js"
+    },
+    "./property-map": {
+      "types": "./dist/property-map.d.ts",
+      "import": "./dist/property-map.js"
+    },
+    "./menu-overlay": {
+      "types": "./dist/menu-overlay.d.ts",
+      "import": "./dist/menu-overlay.js"
+    },
+    "./split-reveal": {
+      "types": "./dist/split-reveal.d.ts",
+      "import": "./dist/split-reveal.js"
+    },
+    "./text-roll": {
+      "types": "./dist/text-roll.d.ts",
+      "import": "./dist/text-roll.js"
+    },
+    "./text-scramble": {
+      "types": "./dist/text-scramble.d.ts",
+      "import": "./dist/text-scramble.js"
+    },
+    "./horizontal-scroll": {
+      "types": "./dist/horizontal-scroll.d.ts",
+      "import": "./dist/horizontal-scroll.js"
+    },
+    "./scroll-zoom": {
+      "types": "./dist/scroll-zoom.d.ts",
+      "import": "./dist/scroll-zoom.js"
+    },
+    "./curtain-footer": {
+      "types": "./dist/curtain-footer.d.ts",
+      "import": "./dist/curtain-footer.js"
+    },
+    "./image-trail": {
+      "types": "./dist/image-trail.d.ts",
+      "import": "./dist/image-trail.js"
+    },
+    "./drag-canvas": {
+      "types": "./dist/drag-canvas.d.ts",
+      "import": "./dist/drag-canvas.js"
+    },
+    "./liquid-image": {
+      "types": "./dist/liquid-image.d.ts",
+      "import": "./dist/liquid-image.js"
+    },
+    "./product-loupe": {
+      "types": "./dist/product-loupe.d.ts",
+      "import": "./dist/product-loupe.js"
+    },
+    "./flashlight-reveal": {
+      "types": "./dist/flashlight-reveal.d.ts",
+      "import": "./dist/flashlight-reveal.js"
+    },
+    "./sound-toggle": {
+      "types": "./dist/sound-toggle.d.ts",
+      "import": "./dist/sound-toggle.js"
+    },
+    "./reveal": {
+      "types": "./dist/reveal.d.ts",
+      "import": "./dist/reveal.js"
+    },
+    "./parallax-image": {
+      "types": "./dist/parallax-image.d.ts",
+      "import": "./dist/parallax-image.js"
+    },
+    "./magnetic-button": {
+      "types": "./dist/magnetic-button.d.ts",
+      "import": "./dist/magnetic-button.js"
+    },
+    "./accordion": {
+      "types": "./dist/accordion.d.ts",
+      "import": "./dist/accordion.js"
+    },
+    "./lightbox": {
+      "types": "./dist/lightbox.d.ts",
+      "import": "./dist/lightbox.js"
+    },
+    "./morph-tabs": {
+      "types": "./dist/morph-tabs.d.ts",
+      "import": "./dist/morph-tabs.js"
+    },
+    "./theme-toggle": {
+      "types": "./dist/theme-toggle.d.ts",
+      "import": "./dist/theme-toggle.js"
+    },
+    "./toaster": {
+      "types": "./dist/toaster.d.ts",
+      "import": "./dist/toaster.js"
+    },
+    "./countdown": {
+      "types": "./dist/countdown.d.ts",
+      "import": "./dist/countdown.js"
+    },
+    "./flip-book": {
+      "types": "./dist/flip-book.d.ts",
+      "import": "./dist/flip-book.js"
+    },
+    "./testimonial-slider": {
+      "types": "./dist/testimonial-slider.d.ts",
+      "import": "./dist/testimonial-slider.js"
+    },
+    "./step-form": {
+      "types": "./dist/step-form.d.ts",
+      "import": "./dist/step-form.js"
+    },
+    "./circular-text": {
+      "types": "./dist/circular-text.d.ts",
+      "import": "./dist/circular-text.js"
+    },
+    "./rotating-words": {
+      "types": "./dist/rotating-words.d.ts",
+      "import": "./dist/rotating-words.js"
+    },
+    "./draw-svg": {
+      "types": "./dist/draw-svg.d.ts",
+      "import": "./dist/draw-svg.js"
+    },
+    "./stack-scroll": {
+      "types": "./dist/stack-scroll.d.ts",
+      "import": "./dist/stack-scroll.js"
+    }
+  },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "prepublishOnly": "npm run build",
+    "test": "npm run build && node test/segment.test.mjs"
+  },
+  "keywords": [
+    "nextjs",
+    "react",
+    "animation",
+    "page-transition",
+    "scroll",
+    "bangla",
+    "indic",
+    "webgl"
+  ],
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "next": ">=15"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.3",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
+  },
+  "main": "./dist/index.js",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  }
+}
