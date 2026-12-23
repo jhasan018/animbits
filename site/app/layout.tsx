@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/noto-sans-bengali";
 import "./globals.css";
+import SiteAnalytics from "@/components/SiteAnalytics";
 
 export const metadata: Metadata = {
   title: "animbits: animation components for real client sites",
@@ -15,7 +16,10 @@ export const viewport: Viewport = { themeColor: "#000000" };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteAnalytics />
+      </body>
     </html>
   );
 }

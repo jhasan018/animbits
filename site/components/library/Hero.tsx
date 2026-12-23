@@ -2,6 +2,7 @@
 
 import { ScrollVelocityText } from "animbits/scroll-velocity-text";
 import { useState } from "react";
+import { track } from "@vercel/analytics";
 import { docs } from "@/lib/catalog";
 
 export default function Hero() {
@@ -19,12 +20,13 @@ export default function Hero() {
       <div className="lib-hero-actions">
         <button
           className="lib-install"
-          onClick={() =>
-            navigator.clipboard?.writeText("npm i animbits").then(() => {
+          onClick={() => {
+            track("Copy", { what: "Install", page: "/" });
+            return navigator.clipboard?.writeText("npm i animbits").then(() => {
               setCopied(true);
               setTimeout(() => setCopied(false), 1400);
-            })
-          }
+            });
+          }}
         >
           <code>npm i animbits</code>
           <span>{copied ? "Copied" : "Copy"}</span>
