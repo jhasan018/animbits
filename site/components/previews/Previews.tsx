@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ContextCursor } from "animbits/context-cursor";
 import { Preloader } from "animbits/preloader";
 import { Morph, TransitionLink } from "animbits/page-transition";
@@ -64,6 +64,13 @@ import { CircularText } from "animbits/circular-text";
 import { RotatingWords } from "animbits/rotating-words";
 import { DrawSVG } from "animbits/draw-svg";
 import { StackScroll } from "animbits/stack-scroll";
+import { MapView, MapMarker, MapPath, type MapApi, type LatLng } from "animbits/map-view";
+import { ContactMap } from "animbits/contact-map";
+import { StoreLocator } from "animbits/store-locator";
+import { DeliveryZones } from "animbits/delivery-zones";
+import { ListingsMap } from "animbits/listings-map";
+import { StoryMap } from "animbits/story-map";
+import { LiveTracker } from "animbits/live-tracker";
 import { projects } from "@/lib/work";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -1345,6 +1352,160 @@ function StackScrollPreview() {
   );
 }
 
+const places: { name: string; at: LatLng; zoom: number }[] = [
+  { name: "Dhaka", at: [23.7808, 90.4065], zoom: 12 },
+  { name: "Chattogram", at: [22.3569, 91.8217], zoom: 12 },
+  { name: "Sylhet", at: [24.8949, 91.8687], zoom: 13 },
+  { name: "Cox's Bazar", at: [21.4272, 92.0058], zoom: 13 },
+];
+
+function MapViewPreview() {
+  const ref = useRef<MapApi>(null);
+  const route: LatLng[] = [[23.7547, 90.3711], [23.7566, 90.3757], [23.7609, 90.3734], [23.7596, 90.3800], [23.7590, 90.3870], [23.7579, 90.3897], [23.7510, 90.3930]];
+  const zone: LatLng[] = [[23.8000, 90.4050], [23.8000, 90.4250], [23.7720, 90.4250], [23.7720, 90.4050]];
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", gap: 14, padding: "24px clamp(16px,4vw,48px)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {places.map((p) => (
+          <button key={p.name} className="pv-btn" onClick={() => ref.current?.flyTo(p.at, p.zoom)}>{p.name}</button>
+        ))}
+      </div>
+      <MapView ref={ref} center={places[0].at} zoom={13} style={{ height: "min(70vh, 620px)", borderRadius: 14 }} label="Map of Bangladesh">
+        <MapPath points={zone} closed color="#f2b705" fillOpacity={0.18} width={2} title="Gulshan and Banani" />
+        <MapPath points={route} color="#111" width={5} />
+        <MapPath points={route} color="#f2b705" width={3} dashed />
+        {places.map((p) => (
+          <MapMarker key={p.name} position={p.at}>
+            <span style={{ display: "block", background: "#111", color: "#fff", fontWeight: 700, fontSize: 13, padding: "6px 10px", borderRadius: 99, boxShadow: "0 4px 12px rgba(0,0,0,.25)" }}>{p.name}</span>
+          </MapMarker>
+        ))}
+      </MapView>
+      <Hint>Drag · Ctrl/⌘ + scroll to zoom · click a city</Hint>
+    </div>
+  );
+}
+
+function ContactMapPreview() {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "24px clamp(16px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 20 }}>Visit the studio</h2>
+      <ContactMap
+        position={[23.7461, 90.3742]}
+        name="Oxbow Studio"
+        address={<>House 12, Road 4, Dhanmondi<br />Dhaka 1205</>}
+        details={<>Sun–Thu, 10 am to 7 pm<br />+880 1700 000000</>}
+        height="min(68vh, 560px)"
+      />
+    </div>
+  );
+}
+
+const branches = [
+  { id: "dh27", name: "Nodi Coffee Dhanmondi 27", position: [23.7563, 90.3735] as LatLng, address: "House 41, Road 27, Dhanmondi", hours: "8 am – 11 pm", phone: "+880 1700 000001", tags: ["Roastery", "Parking"] },
+  { id: "gul1", name: "Nodi Coffee Gulshan 1", position: [23.7808, 90.4165] as LatLng, address: "Gulshan Avenue, Gulshan 1", hours: "7 am – 12 am", phone: "+880 1700 000002", tags: ["Open late"] },
+  { id: "gul2", name: "Nodi Coffee Gulshan 2", position: [23.7949, 90.4145] as LatLng, address: "Road 90, Gulshan 2", hours: "8 am – 11 pm", tags: ["Outdoor seats"] },
+  { id: "ban11", name: "Nodi Coffee Banani 11", position: [23.7937, 90.4066] as LatLng, address: "Road 11, Banani", hours: "8 am – 11 pm" },
+  { id: "utt7", name: "Nodi Coffee Uttara", position: [23.874, 90.398] as LatLng, address: "Sector 7, Uttara", hours: "9 am – 10 pm", tags: ["Parking"] },
+  { id: "mir10", name: "Nodi Coffee Mirpur 10", position: [23.8069, 90.3687] as LatLng, address: "Mirpur 10 Circle", hours: "9 am – 10 pm" },
+  { id: "bash", name: "Nodi Coffee Bashundhara", position: [23.813, 90.424] as LatLng, address: "Block C, Bashundhara R/A", hours: "8 am – 11 pm" },
+  { id: "moti", name: "Nodi Coffee Motijheel", position: [23.7275, 90.421] as LatLng, address: "Shapla Chattar, Motijheel", hours: "7 am – 8 pm", tags: ["Takeaway"] },
+  { id: "ctg", name: "Nodi Coffee Chattogram", position: [22.359, 91.8215] as LatLng, address: "GEC Circle, Chattogram", hours: "8 am – 11 pm" },
+  { id: "syl", name: "Nodi Coffee Sylhet", position: [24.896, 91.868] as LatLng, address: "Zindabazar, Sylhet", hours: "9 am – 10 pm" },
+];
+
+function StoreLocatorPreview() {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "24px clamp(12px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 18 }}>Find a café</h2>
+      <StoreLocator stores={branches} height="min(78vh, 640px)" />
+    </div>
+  );
+}
+
+const zones = [
+  { id: "north", name: "Dhaka North", fee: 60, time: "Same day", color: "#22c55e", polygon: [[23.8, 90.355], [23.85, 90.35], [23.89, 90.375], [23.895, 90.43], [23.84, 90.455], [23.785, 90.44], [23.775, 90.39]] as LatLng[] },
+  { id: "south", name: "Dhaka South", fee: 60, time: "Same day", color: "#3b82f6", polygon: [[23.8, 90.355], [23.775, 90.39], [23.785, 90.44], [23.74, 90.455], [23.695, 90.43], [23.69, 90.38], [23.72, 90.345], [23.765, 90.34]] as LatLng[] },
+  { id: "greater", name: "Savar, Gazipur, Narayanganj", fee: 120, time: "1–2 days", color: "#f2b705", polygon: [[24.02, 90.25], [24.05, 90.45], [23.95, 90.55], [23.62, 90.55], [23.58, 90.45], [23.62, 90.25], [23.8, 90.2]] as LatLng[] },
+];
+
+function DeliveryZonesPreview() {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "24px clamp(12px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 18 }}>Delivery charge</h2>
+      <DeliveryZones zones={zones} outside={{ fee: 150, time: "3–5 days by courier" }} countryCodes={["bd"]} height="min(62vh, 520px)" />
+    </div>
+  );
+}
+
+const listings = [
+  { id: "l1", position: [23.7935, 90.4152] as LatLng, price: 32000000, title: "Lake-view apartment, Gulshan 2", type: "Apartment", facts: ["4 beds", "2,650 sq ft"], image: "/work/padma.webp" },
+  { id: "l2", position: [23.7812, 90.4171] as LatLng, price: 18500000, title: "Gulshan 1 apartment", type: "Apartment", facts: ["3 beds", "1,850 sq ft"] },
+  { id: "l3", position: [23.7941, 90.4048] as LatLng, price: 14500000, title: "Banani family flat", type: "Apartment", facts: ["3 beds", "1,600 sq ft"] },
+  { id: "l4", position: [23.7952, 90.4076] as LatLng, price: 45000000, title: "Office floor, Banani 11", type: "Office", facts: ["4,200 sq ft"] },
+  { id: "l5", position: [23.7559, 90.3748] as LatLng, price: 12500000, title: "Dhanmondi 27 apartment", type: "Apartment", facts: ["3 beds", "1,450 sq ft"] },
+  { id: "l6", position: [23.7469, 90.3768] as LatLng, price: 9800000, title: "Dhanmondi lakeside flat", type: "Apartment", facts: ["2 beds", "1,100 sq ft"] },
+  { id: "l7", position: [23.8155, 90.4262] as LatLng, price: 7500000, title: "Bashundhara 3 katha plot", type: "Plot", facts: ["3 katha"], image: "/estate/plan.svg" },
+  { id: "l8", position: [23.8188, 90.4305] as LatLng, price: 11000000, title: "Bashundhara 5 katha plot", type: "Plot", facts: ["5 katha"], image: "/estate/plan.svg" },
+  { id: "l9", position: [23.8735, 90.3995] as LatLng, price: 8200000, title: "Uttara sector 7 apartment", type: "Apartment", facts: ["3 beds", "1,350 sq ft"] },
+  { id: "l10", position: [23.8701, 90.3911] as LatLng, price: 6400000, title: "Uttara starter flat", type: "Apartment", facts: ["2 beds", "980 sq ft"] },
+  { id: "l11", position: [23.7282, 90.4188] as LatLng, price: 28000000, title: "Motijheel office", type: "Office", facts: ["3,100 sq ft"] },
+  { id: "l12", position: [23.8074, 90.3672] as LatLng, price: 7200000, title: "Mirpur 10 apartment", type: "Apartment", facts: ["3 beds", "1,250 sq ft"] },
+];
+
+function ListingsMapPreview() {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "24px clamp(12px,4vw,48px)" }}>
+      <ListingsMap
+        listings={listings}
+        priceRanges={[{ label: "Under ৳1Cr", max: 10000000 }, { label: "৳1–2Cr", min: 10000000, max: 20000000 }, { label: "Over ৳2Cr", min: 20000000 }]}
+        height="min(70vh, 600px)"
+        color="#f2b705"
+      />
+    </div>
+  );
+}
+
+function StoryMapPreview() {
+  const chapters = [
+    { id: "c1", pin: "2019", title: "Two people, one room", position: [23.7461, 90.3742] as LatLng, zoom: 15, body: <p>A rented room on Road 4, Dhanmondi, and one borrowed laptop.</p> },
+    { id: "c2", pin: "2021", title: "First big client", position: [22.1953, 92.2184] as LatLng, zoom: 11, body: <p>Nodi Coffee, roasting beans from the Bandarban hills.</p>, image: "/work/nodi.webp" },
+    { id: "c3", pin: "2022", title: "A studio in Chattogram", position: [22.3569, 91.8217] as LatLng, zoom: 13, body: <p>Five people, a view of the port, and the Night Bus campaign.</p> },
+    { id: "c4", pin: "2024", title: "Into the tea gardens", position: [24.3065, 91.7296] as LatLng, zoom: 12, body: <p>সবুজ পাতা: a tea brand from Sreemangal, in Bangla first.</p>, image: "/work/sobuj.webp" },
+    { id: "c5", pin: "2026", title: "Back in Dhaka, bigger", position: [23.7925, 90.4078] as LatLng, zoom: 15, body: <p>A new office in Banani, and room for twelve.</p> },
+  ];
+  return (
+    <div style={{ padding: "0 clamp(12px,4vw,48px)" }}>
+      <Spacer h="40vh"><h2 className="pv-title">Our story</h2></Spacer>
+      <StoryMap chapters={chapters} />
+      <Hint>Scroll through the chapters</Hint>
+    </div>
+  );
+}
+
+const deliveryRoute: LatLng[] = [[23.7547, 90.3711], [23.7566, 90.3757], [23.7609, 90.3734], [23.7598, 90.3790], [23.7592, 90.3850], [23.7579, 90.3897], [23.7545, 90.3915], [23.7510, 90.3930]];
+
+function LiveTrackerPreview() {
+  const [p, setP] = useState(0.05);
+  useEffect(() => {
+    const t = setInterval(() => setP((x) => (x >= 1 ? 0.05 : Math.min(1, x + 0.07))), 1200);
+    return () => clearInterval(t);
+  }, []);
+  const step = p >= 1 ? 3 : p > 0.1 ? 2 : 1;
+  const mins = Math.max(0, Math.round((1 - p) * 18));
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "24px clamp(12px,4vw,48px)" }}>
+      <LiveTracker
+        route={deliveryRoute}
+        progress={p}
+        step={step}
+        eta={p >= 1 ? "Arrived" : `${mins} min`}
+        detail="Rakib · Honda CB Hornet · Order #4821"
+        height="min(72vh, 600px)"
+      />
+    </div>
+  );
+}
+
 export const previews: Record<string, () => ReactNode> = {
   "page-transition": PageTransitionPreview,
   "context-cursor": ContextCursorPreview,
@@ -1408,6 +1569,13 @@ export const previews: Record<string, () => ReactNode> = {
   "rotating-words": RotatingWordsPreview,
   "draw-svg": DrawSVGPreview,
   "stack-scroll": StackScrollPreview,
+  "map-view": MapViewPreview,
+  "contact-map": ContactMapPreview,
+  "store-locator": StoreLocatorPreview,
+  "delivery-zones": DeliveryZonesPreview,
+  "listings-map": ListingsMapPreview,
+  "story-map": StoryMapPreview,
+  "live-tracker": LiveTrackerPreview,
 };
 
 export default function Preview({ slug }: { slug: string }) {

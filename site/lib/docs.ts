@@ -2,7 +2,7 @@ export type Prop = [name: string, type: string, def: string, desc: string];
 export type Doc = {
   id: string;
   name: string;
-  group: "Page flow" | "Text" | "Scroll" | "Images" | "Commerce" | "Forms" | "Data" | "Effects" | "Showpieces";
+  group: "Page flow" | "Text" | "Scroll" | "Images" | "Commerce" | "Forms" | "Data" | "Maps" | "Effects" | "Showpieces";
   path: string;
   summary: string;
   seeIt?: { href: string; label: string };
@@ -1652,6 +1652,208 @@ toast("Photo deleted", { action: { label: "Undo", onClick: restore } });`,
       ["gap", "number", "32", "px before stacking."],
     ],
   },
+  {
+    id: "map-view",
+    name: "MapView",
+    group: "Maps",
+    path: "animbits/map-view",
+    summary:
+      "An interactive map drawn by MapLibre GL JS on OpenFreeMap's free vector maps: sharp labels at every zoom, real light and dark styles, smooth fly-to, and markers, routes and areas that move with it. MapLibre loads only when the map is about to scroll into view.",
+    example: `import { MapView, MapMarker, MapPath } from "animbits/map-view";
+
+<MapView center={[23.78, 90.41]} zoom={13} style={{ height: 480 }}>
+  <MapMarker position={[23.7808, 90.4165]}><span className="pin">Gulshan 1</span></MapMarker>
+  <MapPath points={route} color="#f2b705" width={4} />
+  <MapPath points={zone} closed fillOpacity={0.2} />
+</MapView>
+
+// fly from code: const map = useRef<MapApi>(null);  map.current?.flyTo([22.36, 91.82], 12)`,
+    notes: [
+      "Needs MapLibre: npm i maplibre-gl. It's an optional dependency of animbits, so only sites that use the maps install it. Import maps from their own paths (animbits/map-view and so on), not from \"animbits\".",
+      "The map look comes from OpenFreeMap (openfreemap.org): free, no API key, no limit on views, commercial use allowed. It's run on donations with no uptime guarantee, so mapStyle lets you switch to another style (MapTiler, Stadia, your own server) at any time.",
+      "MapLibre's worker loads from jsDelivr by default. To host it yourself, copy node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs into /public and pass workerUrl=\"/maplibre-gl-worker.mjs\".",
+      "Zoom follows MapLibre: about 11 for a city, 15 for a neighbourhood, 17 for a street.",
+      "By default the page keeps scrolling: zoom with Ctrl/⌘ + scroll, and on phones move the map with two fingers. Use gestures=\"greedy\" for full-screen maps.",
+      "useMap() inside the map gives project, flyTo, fitBounds, subscribe and the MapLibre map itself (maplibre()), for anything else.",
+    ],
+    props: [
+      ["center", "[lat, lng]", "", ""],
+      ["zoom / minZoom / maxZoom", "number", "12 / 1 / 19", ""],
+      ["mapStyle", "string | StyleSpecification", "OpenFreeMap liberty", "OPENFREEMAP lists liberty, bright, positron, dark, fiord."],
+      ["theme", '"light" | "dark"', '"light"', "Picks liberty or dark."],
+      ["tileUrl", "string", "", "Raster tiles instead: {z} {x} {y}, optional {s} and {r}."],
+      ["attribution", "ReactNode", "", "Your provider's credit when you change the style."],
+      ["rotate / pitch / bearing", "boolean / number / number", "false / 0 / 0", "Tilt and turn, e.g. pitch={50} for 3D buildings."],
+      ["workerUrl", "string", "jsDelivr", "Self-host MapLibre's worker."],
+      ["gestures", '"cooperative" | "greedy"', '"cooperative"', ""],
+      ["controls", "boolean", "true", "+ / − buttons."],
+      ["onMoveEnd / onClick", "(view) / (latLng)", "", ""],
+      ["labels", "{ zoomIn, zoomOut, wheelHint, touchHint… }", "", ""],
+      ["MapMarker", "{ position, anchor?, children }", "", "Anything placed at a point."],
+      ["MapPath", "{ points, closed?, color?, width?, fill?, dashed?, progress?, onClick? }", "", "Lines and areas."],
+    ],
+  },
+  {
+    id: "contact-map",
+    name: "ContactMap",
+    group: "Maps",
+    path: "animbits/contact-map",
+    summary:
+      "A \"find us\" section: the map flies in over the city the first time it's seen, a pin drops onto your place with a pulse, and a card shows your name, address and hours with buttons for directions, Google Maps and OpenStreetMap.",
+    example: `import { ContactMap } from "animbits/contact-map";
+
+<ContactMap
+  position={[23.7461, 90.3742]}
+  name="Oxbow Studio"
+  address={<>House 12, Road 4, Dhanmondi<br />Dhaka 1205</>}
+  details={<>Sun–Thu, 10 am to 7 pm</>}
+/>`,
+    props: [
+      ["position", "[lat, lng]", "", ""],
+      ["name / address / details", "string / ReactNode", "", "The card."],
+      ["zoom", "number", "16", ""],
+      ["intro", "boolean", "true", "Fly in on first view."],
+      ["color", "string", '"#f2b705"', "Pin."],
+      ["theme", '"light" | "dark"', '"light"', ""],
+      ["height", "number | string", "460", ""],
+      ["mapStyle / tileUrl / attribution", "", "", "See MapView."],
+      ["labels", "{ google, osm, directions }", "", ""],
+    ],
+  },
+  {
+    id: "store-locator",
+    name: "StoreLocator",
+    group: "Maps",
+    path: "animbits/store-locator",
+    summary:
+      "A branch finder for shops, banks, clinics and restaurant chains: a searchable list beside a map. Hovering a branch lights up its pin, choosing one flies there with a card (directions, call), \"Near me\" sorts branches by distance, and nearby pins group into a bubble when zoomed out.",
+    example: `import { StoreLocator } from "animbits/store-locator";
+
+<StoreLocator
+  height={600}
+  stores={[
+    { id: "dh27", name: "Nodi Coffee Dhanmondi 27", position: [23.7563, 90.3735],
+      address: "House 41, Road 27", hours: "8 am – 11 pm", phone: "+880 1700 000001", tags: ["Parking"] },
+  ]}
+/>`,
+    notes: ["Location is asked for only when someone presses Near me.", "Built on MapView: needs npm i maplibre-gl, and uses OpenFreeMap's free maps unless you pass mapStyle."],
+    props: [
+      ["stores", "{ id, name, position, address?, phone?, hours?, tags?, href? }[]", "", ""],
+      ["height", "number | string", "560", ""],
+      ["color", "string", '"#f2b705"', "Pins."],
+      ["theme / mapStyle / tileUrl / attribution", "", "", "See MapView."],
+      ["onSelect", "(store | null) => void", "", ""],
+      ["labels", "{ search, nearMe, results, directions, call… }", "", "e.g. Bangla."],
+    ],
+  },
+  {
+    id: "delivery-zones",
+    name: "DeliveryZones",
+    group: "Maps",
+    path: "animbits/delivery-zones",
+    summary:
+      "Delivery areas on a map, each with its fee and time. Visitors tap the map, use their location, or search an address to see which zone they're in and what delivery costs. Made for shops that charge differently inside and outside Dhaka.",
+    example: `import { DeliveryZones } from "animbits/delivery-zones";
+
+<DeliveryZones
+  countryCodes={["bd"]}
+  outside={{ fee: 150, time: "3–5 days" }}
+  zones={[
+    { id: "north", name: "Dhaka North", fee: 60, time: "Same day", polygon: [[23.80, 90.355], …] },
+  ]}
+/>`,
+    notes: [
+      "Address search uses OpenStreetMap's Nominatim by default: it searches only when the form is sent, at most once a second for the whole site, and remembers results, as its usage policy (operations.osmfoundation.org/policies/nominatim) requires; autocomplete isn't allowed. For busy sites pass your own geocode function.",
+      "Built on MapView: needs npm i maplibre-gl, and uses OpenFreeMap's free maps unless you pass mapStyle.",
+    ],
+    props: [
+      ["zones", "{ id, name, polygon, fee, time?, color? }[]", "", ""],
+      ["outside", "{ fee, time? }", "", "Leave out if you don't deliver outside."],
+      ["geocode", "(query) => Promise<[lat, lng] | null> | false", "Nominatim", ""],
+      ["countryCodes", "string[]", "", 'e.g. ["bd"].'],
+      ["formatFee", "(n) => string", "৳n", ""],
+      ["height / theme / mapStyle / tileUrl / attribution", "", "", ""],
+      ["onCheck", "({ point, zone }) => void", "", ""],
+      ["labels", "{ search, check, myLocation, … }", "", ""],
+    ],
+  },
+  {
+    id: "listings-map",
+    name: "ListingsMap",
+    group: "Maps",
+    path: "animbits/listings-map",
+    summary:
+      "Property or rental listings on a real map: price tags (৳45L, ৳1.2Cr) that group into bubbles when zoomed out, type and price filters, a list that follows the map as you move it, and a card for each listing. Hovering a card lights up its price tag, and the reverse.",
+    example: `import { ListingsMap } from "animbits/listings-map";
+
+<ListingsMap
+  priceRanges={[{ label: "Under ৳1Cr", max: 10000000 }, { label: "Over ৳1Cr", min: 10000000 }]}
+  listings={[
+    { id: "l1", position: [23.7935, 90.4152], price: 32000000, title: "Lake-view apartment, Gulshan 2",
+      type: "Apartment", facts: ["4 beds", "2,650 sq ft"], image: "/l1.webp", href: "/listings/l1" },
+  ]}
+/>`,
+    notes: ["Built on MapView: needs npm i maplibre-gl, and uses OpenFreeMap's free maps unless you pass mapStyle."],
+    props: [
+      ["listings", "{ id, position, price, title, type?, image?, facts?, address?, href? }[]", "", ""],
+      ["priceRanges", "{ label, min?, max? }[]", "[]", "Filter chips."],
+      ["formatShort / formatFull", "(n) => string", "lakh / crore", ""],
+      ["height / color / theme / mapStyle / tileUrl / attribution", "", "", ""],
+      ["onSelect", "(listing | null) => void", "", ""],
+      ["labels", "{ all, moveSearch, results, none, view }", "", ""],
+    ],
+  },
+  {
+    id: "story-map",
+    name: "StoryMap",
+    group: "Maps",
+    path: "animbits/story-map",
+    summary:
+      "A story told on a map: as you scroll through the chapters, the map flies from place to place and the route draws itself between them. For company histories, tours and journeys. The map sticks beside the text (above it on phones), and every chapter stays readable as plain text.",
+    example: `import { StoryMap } from "animbits/story-map";
+
+<StoryMap
+  chapters={[
+    { id: "a", pin: "2019", title: "Two people, one room", position: [23.7461, 90.3742], zoom: 15, body: <p>…</p> },
+    { id: "b", pin: "2022", title: "A studio in Chattogram", position: [22.3569, 91.8217], zoom: 13, body: <p>…</p> },
+  ]}
+/>`,
+    notes: ["Built on MapView: needs npm i maplibre-gl, and uses OpenFreeMap's free maps unless you pass mapStyle."],
+    props: [
+      ["chapters", "{ id, title, body?, position, zoom?, pin?, image? }[]", "", ""],
+      ["route", "boolean", "true", "Draw the route through chapters."],
+      ["top", "number", "0", "px from the top where the map sticks."],
+      ["color / theme / mapStyle / tileUrl / attribution", "", "", ""],
+      ["chapterClassName", "string", "", ""],
+    ],
+  },
+  {
+    id: "live-tracker",
+    name: "LiveTracker",
+    group: "Maps",
+    path: "animbits/live-tracker",
+    summary:
+      "Order tracking: a rider moves along the delivery route, the road behind turns solid, and a panel shows the time left and the order's steps. Feed it progress from your server and the rider glides smoothly between updates, with the map following when they near the edge.",
+    example: `import { LiveTracker } from "animbits/live-tracker";
+
+<LiveTracker
+  route={routeFromYourServer}       // [lat, lng][]
+  progress={order.progress}         // 0–1, updated as positions arrive
+  step={2}
+  eta="12 min"
+  detail="Rakib · Order #4821"
+/>`,
+    notes: ["It doesn't fetch routes itself: routing services have their own limits, so get the route from your server.", "Built on MapView: needs npm i maplibre-gl, and uses OpenFreeMap's free maps unless you pass mapStyle."],
+    props: [
+      ["route", "[lat, lng][]", "", ""],
+      ["progress", "number", "", "0–1 along the route."],
+      ["steps / step", "string[] / number", "4 steps / 2", ""],
+      ["eta / detail", "ReactNode", "", ""],
+      ["follow", "boolean", "true", "Keep the rider in view."],
+      ["color / height / theme / mapStyle / tileUrl / attribution", "", "", ""],
+      ["labels", "{ eta, from, to }", "", ""],
+    ],
+  },
 ];
 
-export const groups = ["Page flow", "Text", "Scroll", "Images", "Commerce", "Forms", "Data", "Effects", "Showpieces"] as const;
+export const groups = ["Page flow", "Text", "Scroll", "Images", "Commerce", "Forms", "Data", "Maps", "Effects", "Showpieces"] as const;

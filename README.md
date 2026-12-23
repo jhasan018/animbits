@@ -848,6 +848,104 @@ import { PropertyMap } from "animbits/property-map";
 
 **Props**: `src`, `alt`, `width`, `height`, `plots`, `pins`, `viewHeight`, `statusColors`, `statusLabels`, `legend`, `locale`, `currency`, `formatPrice`, `linkLabel`, `maxZoom`, `onSelect`, `renderCard`, `label`, `className`, `style`. Plot and pin coordinates are in the picture's own pixels.
 
+## Maps
+
+Interactive maps drawn by [MapLibre GL JS](https://maplibre.org) on [OpenFreeMap](https://openfreemap.org)'s free vector maps. OpenFreeMap needs no API key, has no limit on map views, and allows commercial use.
+
+```bash
+npm i animbits maplibre-gl
+```
+
+`maplibre-gl` is an optional dependency, so only sites that use the maps install it. Import maps from their own paths (`animbits/map-view`, `animbits/store-locator`, …), not from `"animbits"`. MapLibre is downloaded only when a map is about to scroll into view.
+
+**Map look.** The default is OpenFreeMap's `liberty` style (`dark` when `theme="dark"`); `OPENFREEMAP` lists the others. OpenFreeMap runs on donations with no uptime guarantee, so every map takes `mapStyle` (any MapLibre style URL or object, e.g. MapTiler, Stadia or your own server) and `attribution`. `tileUrl` still works for raster tiles.
+
+**Worker.** MapLibre's worker loads from jsDelivr by default. To host it yourself, copy `node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` into `public/` and pass `workerUrl="/maplibre-gl-worker.mjs"`.
+
+**Zoom** follows MapLibre: about 11 for a city, 15 for a neighbourhood, 17 for a street.
+
+**Address search.** OpenFreeMap doesn't do search. `DeliveryZones` searches addresses with OpenStreetMap's Nominatim by default. Its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) allows at most one request a second for the whole site and no search-as-you-type, so the component searches only when the form is sent, waits between requests and remembers results. For a busy site, pass your own `geocode` function.
+
+### MapView
+
+```tsx
+import { MapView, MapMarker, MapPath } from "animbits/map-view";
+
+<MapView center={[23.7806, 90.4074]} zoom={12} style={{ height: 480 }}>
+  <MapMarker position={[23.7461, 90.3742]}><span className="pin" /></MapMarker>
+  <MapPath points={[[23.81, 90.41], [23.75, 90.39]]} color="#f2b705" width={4} />
+</MapView>
+```
+
+Drag, pinch, double-click and keyboard (arrows, + and −) to move. On a scrolling page, `gestures="cooperative"` (the default) zooms only with Ctrl/⌘ + scroll or two fingers. `rotate`, `pitch` and `bearing` turn and tilt the map. A ref gives `flyTo`, `fitBounds`, `project`, `getView` and `maplibre()` (the MapLibre map itself); `useMap()` gives the same inside the map. Also exports `clusterPoints`, `distanceMeters`, `pointInPolygon` and `boundsOf`.
+
+### ContactMap
+
+```tsx
+import { ContactMap } from "animbits/contact-map";
+
+<ContactMap name="Oxbow Studio" position={[23.7461, 90.3742]} address="House 12, Road 4, Dhanmondi" />
+```
+
+Flies in when it comes into view and drops a pin with a card: Directions, Google Maps and OpenStreetMap links.
+
+### StoreLocator
+
+```tsx
+import { StoreLocator } from "animbits/store-locator";
+
+<StoreLocator stores={[{ id: "dh27", name: "Dhanmondi 27", position: [23.7563, 90.3735], hours: "8 am – 11 pm" }]} />
+```
+
+A searchable branch list beside the map. "Near me" sorts by distance (location is asked for only then), and nearby pins group when zoomed out.
+
+### DeliveryZones
+
+```tsx
+import { DeliveryZones } from "animbits/delivery-zones";
+
+<DeliveryZones
+  countryCodes={["bd"]}
+  outside={{ fee: 150, time: "3–5 days" }}
+  zones={[{ id: "north", name: "Dhaka North", fee: 60, time: "Same day", polygon: [[23.8, 90.355] /* … */] }]}
+/>
+```
+
+Visitors tap the map, use their location, or search an address to see their zone and delivery charge.
+
+### ListingsMap
+
+```tsx
+import { ListingsMap } from "animbits/listings-map";
+
+<ListingsMap
+  priceRanges={[{ label: "Under ৳1Cr", max: 10000000 }]}
+  listings={[{ id: "l1", position: [23.7935, 90.4152], price: 32000000, title: "Gulshan 2 apartment", type: "Apartment" }]}
+/>
+```
+
+Price tags that group when zoomed out, type and price filters, and a list that follows the map.
+
+### StoryMap
+
+```tsx
+import { StoryMap } from "animbits/story-map";
+
+<StoryMap chapters={[{ id: "a", pin: "2019", title: "Two people, one room", position: [23.7461, 90.3742], zoom: 15 }]} />
+```
+
+The map flies between chapters as you scroll, and the route draws itself.
+
+### LiveTracker
+
+```tsx
+import { LiveTracker } from "animbits/live-tracker";
+
+<LiveTracker route={route} progress={order.progress} step={2} eta="12 min" detail="Rakib · Order #4821" />
+```
+
+A rider glides along the route between your server's updates. It doesn't fetch routes; send the route from your server.
+
 ## Effects
 
 ### SilkBackground

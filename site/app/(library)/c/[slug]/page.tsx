@@ -48,7 +48,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
         <h1 className="lib-h1">{d.name}</h1>
         <p className="lib-lead">{d.summary}</p>
         <div className="lib-copies">
-          <CopyLine code="npm i animbits" label="Install" />
+          <CopyLine code={d.group === "Maps" ? "npm i animbits maplibre-gl" : "npm i animbits"} label="Install" />
           <CopyLine code={`import { ${importName} } from "${d.path}";`} label="Import" />
         </div>
         <PreviewFrame id={d.id} name={d.name} />

@@ -65,6 +65,9 @@ export { default as LogoWall, type Logo } from "./LogoWall";
 export { default as DotGlobe, type GlobeMarker, type GlobeArc } from "./DotGlobe";
 export { default as PropertyMap, type Plot, type PlotStatus, type MapPin } from "./PropertyMap";
 
+// Maps live on their own paths (animbits/map-view, animbits/store-locator, …) because they need the
+// optional maplibre-gl package; exporting them here would make every bundle look for it.
+
 // Showpieces
 export { default as SilkBackground } from "./SilkBackground";
 export { default as HoloCard } from "./HoloCard";
