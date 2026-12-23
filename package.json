@@ -2,9 +2,16 @@
   "name": "animbits",
   "version": "1.9.0",
   "description": "Animation components for custom React and Next.js sites: page transitions, scroll stories, forms and more, with correct Bangla and Indic text.",
+  "homepage": "https://animbits.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jhasan018/animbits.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jhasan018/animbits/issues"
+  },
   "license": "MIT",
   "author": "Jahid Hasan (https://devjahid.vercel.app/)",
-  "homepage": "https://animbits.vercel.app",
   "type": "module",
   "sideEffects": false,
   "files": [
