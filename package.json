@@ -305,6 +305,22 @@
     "./live-tracker": {
       "types": "./dist/live-tracker.d.ts",
       "import": "./dist/live-tracker.js"
+    },
+    "./logo-marquee": {
+      "types": "./dist/logo-marquee.d.ts",
+      "import": "./dist/logo-marquee.js"
+    },
+    "./logo-showcase": {
+      "types": "./dist/logo-showcase.d.ts",
+      "import": "./dist/logo-showcase.js"
+    },
+    "./logo-orbit": {
+      "types": "./dist/logo-orbit.d.ts",
+      "import": "./dist/logo-orbit.js"
+    },
+    "./logo-filter": {
+      "types": "./dist/logo-filter.d.ts",
+      "import": "./dist/logo-filter.js"
     }
   },
   "scripts": {

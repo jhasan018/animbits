@@ -62,6 +62,10 @@ export { default as OTPInput } from "./OTPInput";
 export { default as StatChart } from "./StatChart";
 export { default as RouteMap, type RouteStop, type Route } from "./RouteMap";
 export { default as LogoWall, type Logo } from "./LogoWall";
+export { default as LogoMarquee } from "./LogoMarquee";
+export { default as LogoShowcase, type ShowcaseLogo } from "./LogoShowcase";
+export { default as LogoOrbit } from "./LogoOrbit";
+export { default as LogoFilter, type FilterLogo } from "./LogoFilter";
 export { default as DotGlobe, type GlobeMarker, type GlobeArc } from "./DotGlobe";
 export { default as PropertyMap, type Plot, type PlotStatus, type MapPin } from "./PropertyMap";
 

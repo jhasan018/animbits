@@ -2,7 +2,7 @@ export type Prop = [name: string, type: string, def: string, desc: string];
 export type Doc = {
   id: string;
   name: string;
-  group: "Page flow" | "Text" | "Scroll" | "Images" | "Commerce" | "Forms" | "Data" | "Maps" | "Effects" | "Showpieces";
+  group: "Page flow" | "Text" | "Scroll" | "Images" | "Commerce" | "Forms" | "Data" | "Logos" | "Maps" | "Effects" | "Showpieces";
   path: string;
   summary: string;
   seeIt?: { href: string; label: string };
@@ -591,7 +591,7 @@ const pad = (i: number) => String(i + 1).padStart(3, "0");
   {
     id: "logo-wall",
     name: "LogoWall",
-    group: "Data",
+    group: "Logos",
     path: "animbits/logo-wall",
     summary:
       "A wall of client logos that swap in place a few at a time, so a long client list fits in a small grid. It pauses on hover, off-screen and in background tabs, and stays still with reduced motion. Screen readers get the full list of names once.",
@@ -1854,6 +1854,145 @@ toast("Photo deleted", { action: { label: "Undo", onClick: restore } });`,
       ["labels", "{ eta, from, to }", "", ""],
     ],
   },
+  {
+    id: "logo-marquee",
+    name: "LogoMarquee",
+    group: "Logos",
+    path: "animbits/logo-marquee",
+    summary:
+      "Client or partner logos in endless rows. Rows run in opposite directions, speed up as the page scrolls (and follow its direction), slow down on hover, and can be dragged or swiped. Logos stay grey until hovered, every logo is set to the same height, and the loop has no gaps whether you have 5 logos or 50.",
+    example: `import { LogoMarquee } from "animbits/logo-marquee";
+
+<LogoMarquee
+  rows={2}
+  mono="white"            // one-colour logos on a dark background
+  logos={[
+    { name: "Nodi Coffee", src: "/logos/nodi.svg", href: "/work/nodi" },
+    { name: "Riverline", src: "/logos/riverline.svg" },
+    // …
+  ]}
+/>`,
+    notes: [
+      "It pauses off-screen, stops while a logo has keyboard focus (and brings it into view), and shows a still grid with reduced motion.",
+      "Screen readers get one list of names; the copies that make the loop are hidden from them.",
+    ],
+    props: [
+      ["logos", "{ name, src?, node?, href? }[]", "", "An image, or your own element such as an inline SVG."],
+      ["rows", "number", "1", "Logos are shared out across rows."],
+      ["speed", "number", "40", "px per second."],
+      ["direction", '"left" | "right"', '"left"', "First row; the next goes the other way."],
+      ["gap", "number", "64", "px between logos."],
+      ["logoHeight / logoMaxWidth", "number", "36 / 170", "Keeps logos even."],
+      ["scrollBoost", "boolean", "true", "Faster while scrolling."],
+      ["hoverSpeed", "number", "0.25", "0 stops on hover."],
+      ["draggable", "boolean", "true", ""],
+      ["fade", "boolean", "true", "Soft edges."],
+      ["color", '"hover" | "always" | "never"', '"hover"', "When logos show their colours."],
+      ["mono", '"grey" | "white" | "black"', '"grey"', "Look when not in colour."],
+      ["label", "string", '"Our clients"', ""],
+    ],
+  },
+  {
+    id: "logo-showcase",
+    name: "LogoShowcase",
+    group: "Logos",
+    path: "animbits/logo-showcase",
+    summary:
+      "A grid of client logos where each opens a small card with a result, a quote and a link to the case study. Hover or focus opens it on desktop and a tap on phones; the card glides from logo to logo and the others dim. Made for agency and studio sites.",
+    example: `import { LogoShowcase } from "animbits/logo-showcase";
+
+<LogoShowcase
+  columns={4}
+  logos={[
+    {
+      name: "Nodi Coffee", src: "/logos/nodi.svg", tag: "Brand, online shop",
+      stat: { value: "+38%", label: "online sales in six months" },
+      quote: "Orders doubled on launch week.", person: "Farhana Akter", role: "Founder",
+      href: "/work/nodi",
+    },
+    { name: "Riverline", src: "/logos/riverline.svg" },   // no card: just a logo
+  ]}
+/>`,
+    notes: [
+      "Each logo is a button that opens its card, and the card's link comes next in the tab order. Escape or a tap outside closes it.",
+    ],
+    props: [
+      ["logos", "{ name, src?, node?, stat?, quote?, person?, role?, tag?, href?, linkLabel? }[]", "", ""],
+      ["columns / mobileColumns", "number", "4 / 2", ""],
+      ["cellHeight", "string", '"128px"', ""],
+      ["logoHeight / logoMaxWidth", "number", "40 / 160", ""],
+      ["color / mono", "", '"hover" / "grey"', "As LogoMarquee."],
+      ["accent", "string", '"#f2b705"', "Stat and link underline."],
+      ["linkLabel", "string", '"Read the case study"', ""],
+      ["cardClassName", "string", "", "Restyle the card."],
+    ],
+  },
+  {
+    id: "logo-orbit",
+    name: "LogoOrbit",
+    group: "Logos",
+    path: "animbits/logo-orbit",
+    summary:
+      "Your logo in the middle with partner or integration logos circling it on rings that turn at different speeds and in opposite directions. Hovering or focusing a logo pauses its ring, shows its name and draws a line to it from the centre. For \"works with\" and integrations sections.",
+    example: `import { LogoOrbit } from "animbits/logo-orbit";
+
+<LogoOrbit
+  center={<img src="/logo.svg" alt="tarapay" width={120} />}
+  rings={2}
+  mono="white"
+  logos={[
+    { name: "Shapla Bank", src: "/logos/shapla.svg" },
+    { name: "Nodi Coffee", src: "/logos/nodi.svg", href: "/partners/nodi" },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Logos are shared out across rings, more on the bigger ones. On phones the badges shrink to fit.",
+      "Every logo can be reached with Tab (focus pauses its ring), and on touch screens a tap shows the name. It pauses off-screen and stands still with reduced motion.",
+    ],
+    props: [
+      ["logos", "{ name, src?, node?, href? }[]", "", ""],
+      ["center", "ReactNode", "", "Your logo or anything else."],
+      ["rings", "number", "2", "1 to 4."],
+      ["speed", "number", "9", "Degrees per second, inner ring."],
+      ["size", "string", '"min(620px, 100%)"', "It's always square."],
+      ["badgeSize", "number", "68", "px."],
+      ["showRings / beam", "boolean", "true / true", ""],
+      ["color / mono", "", '"hover" / "grey"', "As LogoMarquee."],
+      ["accent", "string", '"#f2b705"', "Beam and highlight."],
+      ["label", "string", '"Works with"', ""],
+    ],
+  },
+  {
+    id: "logo-filter",
+    name: "LogoFilter",
+    group: "Logos",
+    path: "animbits/logo-filter",
+    summary:
+      "Client logos with industry tabs (All, Banking, Retail…). Switching tabs moves the logos instead of jumping: the ones that stay glide into their new places, new ones grow in, the rest fade out, and the grid's height eases to fit. A count shows how many are in the tab.",
+    example: `import { LogoFilter } from "animbits/logo-filter";
+
+<LogoFilter
+  categories={["Food", "Finance", "Travel", "Health"]}
+  countLabel={(n, tab) => \`\${n} clients\`}
+  logos={[
+    { name: "Nodi Coffee", src: "/logos/nodi.svg", category: "Food" },
+    { name: "tarapay", src: "/logos/tara.svg", category: ["Finance", "Retail"] },
+  ]}
+/>`,
+    notes: ["Tabs are buttons that say which one is pressed, and screen readers hear the new count after each switch."],
+    props: [
+      ["logos", "{ name, src?, node?, href?, category }[]", "", "category: a string or several."],
+      ["categories", "string[]", "in order found", "Tab order."],
+      ["allLabel", "string | null", '"All"', "null leaves the All tab out."],
+      ["columns / mobileColumns", "number", "5 / 3", ""],
+      ["cellHeight", "string", '"112px"', ""],
+      ["logoHeight / logoMaxWidth", "number", "34 / 150", ""],
+      ["color / mono", "", '"hover" / "grey"', ""],
+      ["accent", "string", '"#f2b705"', "Selected tab."],
+      ["countLabel", "(n, tab) => string | null", '"n clients"', ""],
+    ],
+  },
 ];
 
-export const groups = ["Page flow", "Text", "Scroll", "Images", "Commerce", "Forms", "Data", "Maps", "Effects", "Showpieces"] as const;
+export const groups = ["Page flow", "Text", "Scroll", "Images", "Commerce", "Forms", "Data", "Logos", "Maps", "Effects", "Showpieces"] as const;

@@ -23,6 +23,10 @@ import { OTPInput } from "animbits/otp-input";
 import { StatChart } from "animbits/stat-chart";
 import { RouteMap } from "animbits/route-map";
 import { LogoWall } from "animbits/logo-wall";
+import { LogoMarquee } from "animbits/logo-marquee";
+import { LogoShowcase } from "animbits/logo-showcase";
+import { LogoOrbit } from "animbits/logo-orbit";
+import { LogoFilter } from "animbits/logo-filter";
 import { ParticleMorph } from "animbits/particle-morph";
 import { TextDissolve } from "animbits/text-dissolve";
 import { LiquidChrome } from "animbits/liquid-chrome";
@@ -1506,6 +1510,81 @@ function LiveTrackerPreview() {
   );
 }
 
+const demoLogos = [
+  ["Nodi Coffee", "nodi"], ["Riverline", "riverline"], ["Shapla Bank", "shapla"], ["Meghna Tea", "meghna"],
+  ["Kantha & Co", "kantha"], ["Lalbagh Press", "lalbagh"], ["Ilish Foods", "ilish"], ["Rickshaw Labs", "rickshaw"],
+  ["Sundarban Travel", "sundarban"], ["Dhaka Transit", "transit"], ["Padma Steel", "padma"], ["tarapay", "tara"],
+  ["Sobuj Health", "sobuj"], ["Kopotaksha Books", "boi"], ["Jamdani Studio", "jamdani"], ["Bengal Textile", "bengal"],
+].map(([name, f]) => ({ name, src: `/logos/${f}.svg` }));
+
+function LogoMarqueePreview() {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", gap: 48 }}>
+      <Spacer h="34vh"><h2 className="pv-title" style={{ textAlign: "center" }}>Trusted by teams across Bangladesh</h2></Spacer>
+      <LogoMarquee logos={demoLogos} rows={2} mono="white" />
+      <Spacer h="60vh"><Hint>Scroll, hover, or drag a row</Hint></Spacer>
+    </div>
+  );
+}
+
+function LogoShowcasePreview() {
+  const cards: Record<string, Partial<import("animbits/logo-showcase").ShowcaseLogo>> = {
+    "Nodi Coffee": { tag: "Brand, online shop", stat: { value: "+38%", label: "online sales in six months" }, quote: "Launch week, our orders doubled and the new packaging sold out.", person: "Farhana Akter", role: "Founder", href: "#nodi" },
+    "Shapla Bank": { tag: "App, design system", stat: { value: "4.7★", label: "app rating, up from 3.1" }, quote: "Customers finally find transfers without calling us.", person: "Imran Hossain", role: "Head of Digital", href: "#shapla" },
+    "Meghna Tea": { tag: "Packaging", stat: { value: "12", label: "new export markets" }, quote: "The tins do the selling for us abroad.", person: "Nusrat Jahan", role: "Export lead", href: "#meghna" },
+    "Rickshaw Labs": { tag: "Website", stat: { value: "3×", label: "more job applications" }, href: "#rickshaw" },
+    "Sundarban Travel": { tag: "Booking site", stat: { value: "−41%", label: "drop-off at checkout" }, quote: "Bookings on phones overtook desktop within a month.", person: "Tanvir Rahman", role: "CEO", href: "#sundarban" },
+    tarapay: { tag: "Brand, launch", stat: { value: "200k", label: "sign-ups in the first quarter" }, href: "#tarapay" },
+    "Sobuj Health": { tag: "Patient app", quote: "Appointments booked online went from a few to most of them.", person: "Dr. Sabrina Karim", role: "Medical director", href: "#sobuj" },
+    "Kopotaksha Books": { tag: "Online shop", stat: { value: "৳1.2Cr", label: "sales in the first year" }, href: "#kopotaksha" },
+  };
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "40px clamp(12px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 24 }}>People we've worked with</h2>
+      <LogoShowcase logos={demoLogos.slice(0, 12).map((l) => ({ ...l, ...cards[l.name] }))} mono="white" />
+    </div>
+  );
+}
+
+function LogoOrbitPreview() {
+  const partners = demoLogos.filter((l) => l.name !== "tarapay").slice(0, 13);
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", gap: 16, padding: "20px 16px" }}>
+      <h2 className="pv-title" style={{ textAlign: "center" }}>tarapay works with</h2>
+      <LogoOrbit
+        mono="white"
+        size="min(620px, 100%, 74vh)"
+        logos={partners}
+        center={
+          <span style={{ display: "grid", placeItems: "center", width: "clamp(76px, 20vw, 112px)", aspectRatio: "1", borderRadius: 24, background: "#fff", boxShadow: "0 12px 40px rgba(0,0,0,.4)" }}>
+            <img src="/logos/tara.svg" alt="tarapay" style={{ width: "76%" }} />
+          </span>
+        }
+      />
+    </div>
+  );
+}
+
+const industries: Record<string, string | string[]> = {
+  "Nodi Coffee": "Food", "Riverline": "Finance", "Shapla Bank": "Finance", "Meghna Tea": ["Food", "Export"],
+  "Kantha & Co": ["Retail", "Fashion"], "Lalbagh Press": "Media", "Ilish Foods": ["Food", "Export"], "Rickshaw Labs": "Tech",
+  "Sundarban Travel": "Travel", "Dhaka Transit": ["Travel", "Tech"], "Padma Steel": ["Industry", "Export"], tarapay: ["Finance", "Tech"],
+  "Sobuj Health": "Health", "Kopotaksha Books": ["Retail", "Media"], "Jamdani Studio": "Fashion", "Bengal Textile": ["Fashion", "Industry", "Export"],
+};
+
+function LogoFilterPreview() {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "40px clamp(12px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 20 }}>Clients by industry</h2>
+      <LogoFilter
+        mono="white"
+        categories={["Food", "Finance", "Fashion", "Tech", "Travel", "Export"]}
+        logos={demoLogos.map((l) => ({ ...l, category: industries[l.name] ?? "Other" }))}
+      />
+    </div>
+  );
+}
+
 export const previews: Record<string, () => ReactNode> = {
   "page-transition": PageTransitionPreview,
   "context-cursor": ContextCursorPreview,
@@ -1529,6 +1608,10 @@ export const previews: Record<string, () => ReactNode> = {
   "stat-chart": StatChartPreview,
   "route-map": RouteMapPreview,
   "logo-wall": LogoWallPreview,
+  "logo-marquee": LogoMarqueePreview,
+  "logo-showcase": LogoShowcasePreview,
+  "logo-orbit": LogoOrbitPreview,
+  "logo-filter": LogoFilterPreview,
   "particle-morph": ParticleMorphPreview,
   "text-dissolve": TextDissolvePreview,
   "liquid-chrome": LiquidChromePreview,

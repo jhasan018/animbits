@@ -813,6 +813,85 @@ import { LogoWall } from "animbits/logo-wall";
 
 **Props**: `logos`, `slots`, `columns`, `mobileColumns`, `interval`, `transition` (`"flip"` | `"fade"` | `"slide"`), `pauseOnHover`, `cellHeight`, `label`, `className`, `style`
 
+### LogoMarquee
+
+Client or partner logos in endless rows that run in opposite directions, speed up while the page scrolls, slow down on hover and can be dragged. Logos are set to one height, stay grey (or white, or black) until hovered, and become a still grid with reduced motion.
+
+```tsx
+import { LogoMarquee } from "animbits/logo-marquee";
+
+<LogoMarquee
+  rows={2}
+  mono="white"
+  logos={[
+    { name: "Nodi Coffee", src: "/logos/nodi.svg", href: "/work/nodi" },
+    { name: "Riverline", src: "/logos/riverline.svg" },
+  ]}
+/>
+```
+
+Props: `rows`, `speed` (px/s), `direction`, `gap`, `logoHeight`, `logoMaxWidth`, `scrollBoost`, `hoverSpeed` (0 stops), `draggable`, `fade`, `color` (`"hover" | "always" | "never"`), `mono` (`"grey" | "white" | "black"`), `label`. With `mono="white"` or `"black"`, logos become one-colour silhouettes and brighten on hover, which suits dark or light backgrounds; logos with fine inner detail look best with a one-colour version of the file.
+
+### LogoShowcase
+
+A grid of client logos where each opens a small card with a result, a quote and a case-study link. Hover or focus opens it on desktop, a tap on phones; the card glides between logos and the rest dim.
+
+```tsx
+import { LogoShowcase } from "animbits/logo-showcase";
+
+<LogoShowcase
+  columns={4}
+  logos={[
+    {
+      name: "Nodi Coffee", src: "/logos/nodi.svg", tag: "Brand, online shop",
+      stat: { value: "+38%", label: "online sales in six months" },
+      quote: "Orders doubled on launch week.", person: "Farhana Akter", role: "Founder",
+      href: "/work/nodi",
+    },
+    { name: "Riverline", src: "/logos/riverline.svg" },
+  ]}
+/>
+```
+
+Props: `columns`, `mobileColumns`, `cellHeight`, `logoHeight`, `logoMaxWidth`, `color`, `mono`, `accent`, `linkLabel`, `label`, `cardClassName`. Logos without a stat, quote or link stay plain.
+
+### LogoOrbit
+
+Your logo in the middle with partner or integration logos circling it on rings that turn at different speeds and in opposite directions. Hovering, focusing or tapping a logo pauses its ring, shows its name and draws a line to it.
+
+```tsx
+import { LogoOrbit } from "animbits/logo-orbit";
+
+<LogoOrbit
+  center={<img src="/logo.svg" alt="tarapay" width={110} />}
+  mono="white"
+  logos={[
+    { name: "Shapla Bank", src: "/logos/shapla.svg" },
+    { name: "Nodi Coffee", src: "/logos/nodi.svg", href: "/partners/nodi" },
+  ]}
+/>
+```
+
+Props: `rings` (1–4), `speed` (degrees per second), `size`, `badgeSize`, `shape` (`"pill"` for wordmarks, `"circle"` for square icons), `showRings`, `beam`, `color`, `mono`, `accent`, `label`. It pauses off-screen and stands still with reduced motion.
+
+### LogoFilter
+
+Client logos with industry tabs. Switching tabs glides the logos that stay into their new places, grows in the new ones and fades out the rest, with a count of how many are shown.
+
+```tsx
+import { LogoFilter } from "animbits/logo-filter";
+
+<LogoFilter
+  categories={["Food", "Finance", "Travel"]}
+  logos={[
+    { name: "Nodi Coffee", src: "/logos/nodi.svg", category: "Food" },
+    { name: "tarapay", src: "/logos/tara.svg", category: ["Finance", "Tech"] },
+  ]}
+/>
+```
+
+Props: `categories` (tab order), `allLabel` (or `null`), `columns`, `mobileColumns`, `cellHeight`, `logoHeight`, `logoMaxWidth`, `color`, `mono`, `accent`, `countLabel`, `label`.
+
 ### DotGlobe
 
 A dotted globe of the world's land with pins and glowing arcs. Drag to turn it; it turns slowly on its own. Pass `focus` to turn it to a city, for example when someone hovers a list of offices. Drawn on a 2D canvas, no WebGL. The land map is built in (a 1° grid from NOAA's public-domain GLOBE data, about 11 KB).
