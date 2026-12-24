@@ -1,6 +1,6 @@
 {
   "name": "animbits",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "description": "Animation components for React and Next.js sites: 10 hero sliders with 3D and mask transitions, real estate tools (floor picker, 360° viewer, floor plans, unit tables), maps, logos, scroll stories and more, with correct Bangla and Indic text.",
   "homepage": "https://animbits.vercel.app",
   "repository": {
