@@ -1,7 +1,7 @@
 {
   "name": "animbits",
   "version": "1.11.0",
-  "description": "Animation components for custom React and Next.js sites: page transitions, scroll stories, forms and more, with correct Bangla and Indic text.",
+  "description": "Animation components for React and Next.js sites: 10 hero sliders with 3D and mask transitions, real estate tools (floor picker, 360\u00b0 viewer, floor plans, unit tables), maps, logos, scroll stories and more, with correct Bangla and Indic text.",
   "homepage": "https://animbits.vercel.app",
   "repository": {
     "type": "git",
@@ -321,6 +321,74 @@
     "./logo-filter": {
       "types": "./dist/logo-filter.d.ts",
       "import": "./dist/logo-filter.js"
+    },
+    "./hero-mask": {
+      "types": "./dist/hero-mask.d.ts",
+      "import": "./dist/hero-mask.js"
+    },
+    "./hero-circle": {
+      "types": "./dist/hero-circle.d.ts",
+      "import": "./dist/hero-circle.js"
+    },
+    "./hero-cube": {
+      "types": "./dist/hero-cube.d.ts",
+      "import": "./dist/hero-cube.js"
+    },
+    "./hero-flip": {
+      "types": "./dist/hero-flip.d.ts",
+      "import": "./dist/hero-flip.js"
+    },
+    "./hero-blinds": {
+      "types": "./dist/hero-blinds.d.ts",
+      "import": "./dist/hero-blinds.js"
+    },
+    "./hero-tiles": {
+      "types": "./dist/hero-tiles.d.ts",
+      "import": "./dist/hero-tiles.js"
+    },
+    "./hero-doors": {
+      "types": "./dist/hero-doors.d.ts",
+      "import": "./dist/hero-doors.js"
+    },
+    "./hero-parallax": {
+      "types": "./dist/hero-parallax.d.ts",
+      "import": "./dist/hero-parallax.js"
+    },
+    "./hero-stack": {
+      "types": "./dist/hero-stack.d.ts",
+      "import": "./dist/hero-stack.js"
+    },
+    "./hero-liquid": {
+      "types": "./dist/hero-liquid.d.ts",
+      "import": "./dist/hero-liquid.js"
+    },
+    "./building-selector": {
+      "types": "./dist/building-selector.d.ts",
+      "import": "./dist/building-selector.js"
+    },
+    "./panorama-viewer": {
+      "types": "./dist/panorama-viewer.d.ts",
+      "import": "./dist/panorama-viewer.js"
+    },
+    "./mortgage-calculator": {
+      "types": "./dist/mortgage-calculator.d.ts",
+      "import": "./dist/mortgage-calculator.js"
+    },
+    "./property-card": {
+      "types": "./dist/property-card.d.ts",
+      "import": "./dist/property-card.js"
+    },
+    "./floor-plan": {
+      "types": "./dist/floor-plan.d.ts",
+      "import": "./dist/floor-plan.js"
+    },
+    "./floor-stack": {
+      "types": "./dist/floor-stack.d.ts",
+      "import": "./dist/floor-stack.js"
+    },
+    "./unit-table": {
+      "types": "./dist/unit-table.d.ts",
+      "import": "./dist/unit-table.js"
     }
   },
   "scripts": {
@@ -336,7 +404,17 @@
     "scroll",
     "bangla",
     "indic",
-    "webgl"
+    "webgl",
+    "hero-slider",
+    "carousel",
+    "3d",
+    "real-estate",
+    "floor-plan",
+    "panorama",
+    "360",
+    "mortgage-calculator",
+    "map",
+    "logo-marquee"
   ],
   "peerDependencies": {
     "next": ">=15",

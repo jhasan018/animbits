@@ -26,6 +26,25 @@ import { LogoWall } from "animbits/logo-wall";
 import { LogoMarquee } from "animbits/logo-marquee";
 import { LogoShowcase } from "animbits/logo-showcase";
 import { LogoOrbit } from "animbits/logo-orbit";
+import { HeroMaskSlider } from "animbits/hero-mask";
+import { BuildingSelector } from "animbits/building-selector";
+import { PanoramaViewer } from "animbits/panorama-viewer";
+import { MortgageCalculator } from "animbits/mortgage-calculator";
+import { PropertyCard } from "animbits/property-card";
+import { FloorPlan } from "animbits/floor-plan";
+import { FloorStack } from "animbits/floor-stack";
+import { UnitTable } from "animbits/unit-table";
+import floorShapes from "../../lib/floors.json";
+import { HeroCircleSlider } from "animbits/hero-circle";
+import { HeroCubeSlider } from "animbits/hero-cube";
+import { HeroFlipSlider } from "animbits/hero-flip";
+import { HeroBlindsSlider } from "animbits/hero-blinds";
+import { HeroTilesSlider } from "animbits/hero-tiles";
+import { HeroDoorsSlider } from "animbits/hero-doors";
+import { HeroParallaxSlider } from "animbits/hero-parallax";
+import { HeroStackSlider } from "animbits/hero-stack";
+import { HeroLiquidSlider } from "animbits/hero-liquid";
+
 import { LogoFilter } from "animbits/logo-filter";
 import { ParticleMorph } from "animbits/particle-morph";
 import { TextDissolve } from "animbits/text-dissolve";
@@ -81,10 +100,10 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const pad2 = (i: number) => String(i + 1).padStart(2, "0");
 const pad3 = (i: number) => String(i + 1).padStart(3, "0");
 const glazes = [
-  { name: "Turmeric", color: "#F2B705", image: "/glaze/turmeric.webp" },
-  { name: "Indigo", color: "#1B2A63", image: "/glaze/indigo.webp" },
-  { name: "Sage", color: "#8FA889", image: "/glaze/sage.webp" },
-  { name: "Charcoal", color: "#2C2C2E", image: "/glaze/charcoal.webp" },
+  { name: "Charcoal", color: "#2C2D30", image: "/glaze/charcoal.webp" },
+  { name: "Navy", color: "#1C2B45", image: "/glaze/indigo.webp" },
+  { name: "Sage", color: "#6F806F", image: "/glaze/sage.webp" },
+  { name: "Stone", color: "#9A9C9F", image: "/glaze/turmeric.webp" },
 ];
 const Hint = ({ children }: { children: ReactNode }) => <p className="pv-hint">{children}</p>;
 const Spacer = ({ h = "70vh", children }: { h?: string; children?: ReactNode }) => (
@@ -195,7 +214,7 @@ function FrameScrubPreview() {
   return (
     <>
       <Spacer h="60vh"><h1 className="pv-title">Scroll down</h1></Spacer>
-      <FrameScrub src={(i) => `/frames/mug/desktop/${pad3(i)}.webp`} count={120} mobile={{ src: (i) => `/frames/mug/mobile/${pad3(i)}.webp`, count: 60 }} scrollLength="300vh" alt="A mug turning" />
+      <FrameScrub src={(i) => `/frames/mug/desktop/${pad3(i)}.webp`} count={40} mobile={{ src: (i) => `/frames/mug/mobile/${pad3(i)}.webp`, count: 40 }} scrollLength="300vh" alt="A slow walk around the Glass Pavilion" />
       <Spacer />
     </>
   );
@@ -261,7 +280,7 @@ function BeforeAfterPreview() {
   return (
     <div className="pv-center">
       <div style={{ width: "min(860px, 100%)" }}>
-        <BeforeAfter before="/work/nodi-before.webp" beforeAlt="Plain kraft bag and white mug" after="/work/nodi.webp" afterAlt="Nodi bag and turmeric mug" divider="liquid" initial={40} />
+        <BeforeAfter before="/work/nodi-before.webp" beforeAlt="The empty living room" after="/work/nodi.webp" afterAlt="The same room, furnished" divider="liquid" initial={40} />
       </div>
       <Hint>Drag across the image</Hint>
     </div>
@@ -272,10 +291,10 @@ function VideoScrubCardPreview() {
   return (
     <div className="pv-center">
       <div className="pv-grid2">
-        <VideoScrubCard src="/video/padma-walk.mp4" poster="/video/padma-walk-poster.webp" alt="Walking the promenade" style={{ aspectRatio: "16 / 9", borderRadius: 10 }}>
+        <VideoScrubCard src="/video/padma-walk.mp4" poster="/video/padma-walk-poster.webp" alt="Walking around the villa" style={{ aspectRatio: "16 / 9", borderRadius: 10 }}>
           <span style={{ position: "absolute", left: 14, bottom: 14, fontWeight: 800 }}>Scrub</span>
         </VideoScrubCard>
-        <VideoScrubCard src="/video/field-mug.mp4" poster="/video/field-mug-poster.webp" alt="A mug turning" mode="play" style={{ aspectRatio: "16 / 9", borderRadius: 10 }}>
+        <VideoScrubCard src="/video/field-mug.mp4" poster="/video/field-mug-poster.webp" alt="The villa turning on a model stand" mode="play" style={{ aspectRatio: "16 / 9", borderRadius: 10 }}>
           <span style={{ position: "absolute", left: 14, bottom: 14, fontWeight: 800 }}>Play</span>
         </VideoScrubCard>
       </div>
@@ -288,7 +307,7 @@ function Product360Preview() {
   return (
     <div className="pv-center">
       <div style={{ width: "min(520px, 100%)", background: "#ebe6de", borderRadius: 12 }}>
-        <Product360 src={(i) => `/spin/mug/${pad2(i)}.webp`} count={48} alt="Field Mug" style={{ aspectRatio: "1" }} />
+        <Product360 src={(i) => `/spin/mug/${pad2(i)}.webp`} count={36} alt="The Glass Pavilion, model view" style={{ aspectRatio: "1" }} />
       </div>
     </div>
   );
@@ -305,7 +324,7 @@ function FlyToCartPreview() {
       </div>
       <div className="pv-card" style={{ width: "min(360px, 100%)", display: "grid", gap: 14 }}>
         <img ref={img} src="/glaze/indigo.webp" alt="" style={{ width: "100%", borderRadius: 8, background: "#ebe6de" }} />
-        <h3>Field Mug, Indigo</h3>
+        <h3>Kitchen, navy finish</h3>
         <button className="pv-btn" onClick={async () => { if (img.current && cart.current) await flyToCart({ from: img.current, to: cart.current }); setN((x) => x + 1); }}>
           Add to cart
         </button>
@@ -318,9 +337,9 @@ function SwatchMorphPreview() {
   return (
     <div className="pv-center">
       <div style={{ width: "min(460px, 100%)" }}>
-        <SwatchMorph options={glazes} alt="Field Mug" style={{ background: "#ebe6de", borderRadius: 12, color: "#fff" }} />
+        <SwatchMorph options={glazes} alt="Kitchen in the chosen cabinet finish" style={{ background: "#ebe6de", borderRadius: 12, color: "#fff" }} />
       </div>
-      <Hint>Pick a glaze</Hint>
+      <Hint>Pick a cabinet finish</Hint>
     </div>
   );
 }
@@ -510,11 +529,11 @@ function SilkBackgroundPreview() {
 
 function HoverPreviewPreview() {
   const rows = [
-    { name: "Nodi Coffee", kind: "Packaging", src: "/work/nodi.webp" },
-    { name: "Padma Riverfront", kind: "Film", src: "/video/padma-walk.mp4", label: "Film" },
-    { name: "Jamdani Archive", kind: "Website", src: "/work/jamdani.webp" },
-    { name: "Night Bus", kind: "Campaign", src: "/work/nightbus.webp" },
-    { name: "সবুজ পাতা", kind: "Identity", src: "/work/sobuj.webp" },
+    { name: "The Glass Pavilion", kind: "Villa", src: "/work/padma.webp" },
+    { name: "Pavilion walk-through", kind: "Film", src: "/video/padma-walk.mp4", label: "Film" },
+    { name: "Meghna Heights", kind: "Apartments", src: "/work/nightbus.webp" },
+    { name: "Banani Townhouses", kind: "Townhouses", src: "/work/shapla.webp" },
+    { name: "নদীর ধারে বাড়ি", kind: "Interiors", src: "/work/sobuj.webp" },
   ];
   return (
     <div className="pv-center">
@@ -574,14 +593,14 @@ function HoloCardPreview() {
 
 function RingGalleryPreview() {
   const items = [
-    { src: "/work/nodi.webp", alt: "Nodi Coffee bag and mug", caption: "Nodi Coffee" },
-    { src: "/work/padma.webp", alt: "Riverfront pavilion at dusk", caption: "Padma Riverfront" },
-    { src: "/work/jamdani.webp", alt: "Jamdani Archive poster", caption: "Jamdani Archive" },
+    { src: "/work/nodi.webp", alt: "A furnished living room", caption: "Living room" },
+    { src: "/work/padma.webp", alt: "The Glass Pavilion from the garden", caption: "The Glass Pavilion" },
+    { src: "/work/jamdani.webp", alt: "A dark kitchen with a long island", caption: "Kitchen" },
     { src: "/process/moodboard.webp", alt: "Mood board", caption: "Mood board" },
-    { src: "/work/nightbus.webp", alt: "Night Bus posters", caption: "Night Bus" },
-    { src: "/work/shapla.webp", alt: "Shapla Health app screens", caption: "Shapla Health" },
+    { src: "/work/nightbus.webp", alt: "Meghna Heights at night", caption: "Meghna Heights at night" },
+    { src: "/work/shapla.webp", alt: "A row of brick and white townhouses", caption: "Banani Townhouses" },
     { src: "/process/packaging.webp", alt: "Packaging tests", caption: "Packaging" },
-    { src: "/work/sobuj.webp", alt: "Sobuj Pata tea box", caption: "সবুজ পাতা" },
+    { src: "/work/sobuj.webp", alt: "A calm bedroom with garden views", caption: "Bedroom" },
     { src: "/process/wordmark.webp", alt: "Wordmark sketches", caption: "Wordmark" },
   ];
   return (
@@ -908,8 +927,8 @@ function LiquidImagePreview() {
   return (
     <div className="pv-center">
       <div className="pv-grid2">
-        <LiquidImage src="/work/jamdani.webp" alt="Jamdani Archive poster" style={{ aspectRatio: "4 / 3" }} rounded={10} />
-        <LiquidImage src="/work/nightbus.webp" alt="Night Bus posters" style={{ aspectRatio: "4 / 3" }} rounded={10} rgbSplit={1} strength={1} />
+        <LiquidImage src="/work/jamdani.webp" alt="A dark kitchen with a long island" style={{ aspectRatio: "4 / 3" }} rounded={10} />
+        <LiquidImage src="/work/nightbus.webp" alt="Meghna Heights at night" style={{ aspectRatio: "4 / 3" }} rounded={10} rgbSplit={1} strength={1} />
       </div>
       <Hint>Move your mouse across the pictures</Hint>
     </div>
@@ -920,15 +939,15 @@ function ProductLoupePreview() {
   return (
     <div className="pv-center">
       <div style={{ display: "flex", flexWrap: "wrap", gap: 40, justifyContent: "center", alignItems: "center" }}>
-        <ProductLoupe src="/glaze/turmeric.webp" zoomSrc="/glaze/turmeric.webp" alt="Field Mug in turmeric glaze" style={{ width: "min(420px, 86vw)", aspectRatio: "1" }} zoom={2.6} />
+        <ProductLoupe src="/glaze/turmeric.webp" zoomSrc="/glaze/turmeric.webp" alt="Kitchen with stone-grey cabinets" style={{ width: "min(420px, 86vw)", aspectRatio: "1" }} zoom={2.6} />
         <div style={{ maxWidth: 300 }}>
-          <p style={{ color: "#f2b705", fontWeight: 700, margin: 0 }}>Field Mug</p>
-          <h2 style={{ fontSize: 40, fontWeight: 800, fontStretch: "70%", margin: "4px 0 8px" }}>Turmeric glaze</h2>
-          <p style={{ color: "#a3a3a3", margin: 0, lineHeight: 1.5 }}>Hand-thrown in Bijoypur. Hover the photo to see the drips in the glaze.</p>
+          <p style={{ color: "#93c5fd", fontWeight: 700, margin: 0 }}>Kitchen finishes</p>
+          <h2 style={{ fontSize: 40, fontWeight: 800, fontStretch: "70%", margin: "4px 0 8px" }}>Stone grey</h2>
+          <p style={{ color: "#a3a3a3", margin: 0, lineHeight: 1.5 }}>Matte lacquer fronts with quartz tops. Hover the photo to see the details.</p>
           <p style={{ fontSize: 24, fontWeight: 800, margin: "16px 0 0" }}>৳1,450</p>
         </div>
       </div>
-      <Hint>Hover the mug · on phones, tap it</Hint>
+      <Hint>Hover the photo · on phones, tap it</Hint>
     </div>
   );
 }
@@ -988,9 +1007,9 @@ function ParallaxImagePreview() {
     <div style={{ padding: "0 clamp(16px, 5vw, 64px)" }}>
       <Spacer h="50vh"><p className="pv-sub">Scroll down</p></Spacer>
       <div style={{ display: "grid", gap: 24, maxWidth: 1100, margin: "0 auto" }}>
-        <ParallaxImage src="/work/padma.webp" alt="Riverfront pavilion at dusk" style={{ aspectRatio: "21 / 9" }} speed={0.2} radius={12} />
+        <ParallaxImage src="/work/padma.webp" alt="The Glass Pavilion from the garden" style={{ aspectRatio: "21 / 9" }} speed={0.2} radius={12} />
         <div className="pv-grid2">
-          <ParallaxImage src="/work/jamdani.webp" alt="Jamdani Archive poster" style={{ aspectRatio: "4 / 5" }} speed={0.15} radius={12} zoom />
+          <ParallaxImage src="/work/jamdani.webp" alt="A dark kitchen with a long island" style={{ aspectRatio: "4 / 5" }} speed={0.15} radius={12} zoom />
           <ParallaxImage src="/process/packaging.webp" alt="Packaging tests" style={{ aspectRatio: "4 / 5", marginTop: 80 }} speed={-0.12} radius={12} />
         </div>
       </div>
@@ -1042,14 +1061,14 @@ function AccordionPreview() {
 
 function LightboxPreview() {
   const images = [
-    { src: "/work/nodi.webp", alt: "Nodi Coffee bag and mug", caption: "Nodi Coffee: packaging, 2025" },
-    { src: "/work/padma.webp", alt: "Riverfront pavilion at dusk", caption: "Padma Riverfront" },
-    { src: "/work/jamdani.webp", alt: "Jamdani Archive poster", caption: "Jamdani Archive" },
+    { src: "/work/nodi.webp", alt: "A furnished living room", caption: "The Glass Pavilion: living room" },
+    { src: "/work/padma.webp", alt: "The Glass Pavilion from the garden", caption: "The Glass Pavilion" },
+    { src: "/work/jamdani.webp", alt: "A dark kitchen with a long island", caption: "Kitchen" },
     { src: "/process/packaging.webp", alt: "Packaging tests", caption: "Packaging tests" },
-    { src: "/work/nightbus.webp", alt: "Night Bus posters", caption: "Night Bus campaign" },
-    { src: "/work/sobuj.webp", alt: "Sobuj Pata tea box", caption: "সবুজ পাতা" },
+    { src: "/work/nightbus.webp", alt: "Meghna Heights at night", caption: "Meghna Heights at night" },
+    { src: "/work/sobuj.webp", alt: "A calm bedroom with garden views", caption: "Bedroom" },
     { src: "/process/moodboard.webp", alt: "Mood board", caption: "Mood board, week 1" },
-    { src: "/work/shapla.webp", alt: "Shapla Health app", caption: "Shapla Health" },
+    { src: "/work/shapla.webp", alt: "Shapla Health app", caption: "Banani Townhouses" },
   ];
   return (
     <div className="pv-center">
@@ -1405,16 +1424,16 @@ function ContactMapPreview() {
 }
 
 const branches = [
-  { id: "dh27", name: "Nodi Coffee Dhanmondi 27", position: [23.7563, 90.3735] as LatLng, address: "House 41, Road 27, Dhanmondi", hours: "8 am – 11 pm", phone: "+880 1700 000001", tags: ["Roastery", "Parking"] },
-  { id: "gul1", name: "Nodi Coffee Gulshan 1", position: [23.7808, 90.4165] as LatLng, address: "Gulshan Avenue, Gulshan 1", hours: "7 am – 12 am", phone: "+880 1700 000002", tags: ["Open late"] },
-  { id: "gul2", name: "Nodi Coffee Gulshan 2", position: [23.7949, 90.4145] as LatLng, address: "Road 90, Gulshan 2", hours: "8 am – 11 pm", tags: ["Outdoor seats"] },
-  { id: "ban11", name: "Nodi Coffee Banani 11", position: [23.7937, 90.4066] as LatLng, address: "Road 11, Banani", hours: "8 am – 11 pm" },
-  { id: "utt7", name: "Nodi Coffee Uttara", position: [23.874, 90.398] as LatLng, address: "Sector 7, Uttara", hours: "9 am – 10 pm", tags: ["Parking"] },
-  { id: "mir10", name: "Nodi Coffee Mirpur 10", position: [23.8069, 90.3687] as LatLng, address: "Mirpur 10 Circle", hours: "9 am – 10 pm" },
-  { id: "bash", name: "Nodi Coffee Bashundhara", position: [23.813, 90.424] as LatLng, address: "Block C, Bashundhara R/A", hours: "8 am – 11 pm" },
-  { id: "moti", name: "Nodi Coffee Motijheel", position: [23.7275, 90.421] as LatLng, address: "Shapla Chattar, Motijheel", hours: "7 am – 8 pm", tags: ["Takeaway"] },
-  { id: "ctg", name: "Nodi Coffee Chattogram", position: [22.359, 91.8215] as LatLng, address: "GEC Circle, Chattogram", hours: "8 am – 11 pm" },
-  { id: "syl", name: "Nodi Coffee Sylhet", position: [24.896, 91.868] as LatLng, address: "Zindabazar, Sylhet", hours: "9 am – 10 pm" },
+  { id: "dh27", name: "Meghna Homes Dhanmondi 27", position: [23.7563, 90.3735] as LatLng, address: "House 41, Road 27, Dhanmondi", hours: "8 am – 11 pm", phone: "+880 1700 000001", tags: ["Roastery", "Parking"] },
+  { id: "gul1", name: "Meghna Homes Gulshan 1", position: [23.7808, 90.4165] as LatLng, address: "Gulshan Avenue, Gulshan 1", hours: "7 am – 12 am", phone: "+880 1700 000002", tags: ["Open late"] },
+  { id: "gul2", name: "Meghna Homes Gulshan 2", position: [23.7949, 90.4145] as LatLng, address: "Road 90, Gulshan 2", hours: "8 am – 11 pm", tags: ["Outdoor seats"] },
+  { id: "ban11", name: "Meghna Homes Banani 11", position: [23.7937, 90.4066] as LatLng, address: "Road 11, Banani", hours: "8 am – 11 pm" },
+  { id: "utt7", name: "Meghna Homes Uttara", position: [23.874, 90.398] as LatLng, address: "Sector 7, Uttara", hours: "9 am – 10 pm", tags: ["Parking"] },
+  { id: "mir10", name: "Meghna Homes Mirpur 10", position: [23.8069, 90.3687] as LatLng, address: "Mirpur 10 Circle", hours: "9 am – 10 pm" },
+  { id: "bash", name: "Meghna Homes Bashundhara", position: [23.813, 90.424] as LatLng, address: "Block C, Bashundhara R/A", hours: "8 am – 11 pm" },
+  { id: "moti", name: "Meghna Homes Motijheel", position: [23.7275, 90.421] as LatLng, address: "Shapla Chattar, Motijheel", hours: "7 am – 8 pm", tags: ["Takeaway"] },
+  { id: "ctg", name: "Meghna Homes Chattogram", position: [22.359, 91.8215] as LatLng, address: "GEC Circle, Chattogram", hours: "8 am – 11 pm" },
+  { id: "syl", name: "Meghna Homes Sylhet", position: [24.896, 91.868] as LatLng, address: "Zindabazar, Sylhet", hours: "9 am – 10 pm" },
 ];
 
 function StoreLocatorPreview() {
@@ -1585,6 +1604,162 @@ function LogoFilterPreview() {
   );
 }
 
+const estateSlides = [
+  { image: "/estate/villa-1.webp", alt: "A white modern villa with a pool and lawn", title: "The Glass\nPavilion", label: "The Glass Pavilion", text: "Purbachal, Dhaka · Private villas on a 10 katha plot", meta: ["5 bedrooms", "Private pool", "From ৳8.5Cr"], cta: { label: "Book a visit", href: "#visit" } },
+  { image: "/estate/living.webp", alt: "A bright living room with floor-to-ceiling windows onto a garden", title: "Light in\nevery room", label: "Living spaces", text: "Floor-to-ceiling glass on the garden side of every home.", meta: ["3.1 m ceilings", "Oak floors"], cta: { label: "See floor plans", href: "#plans" } },
+  { image: "/estate/tower-1.webp", alt: "A residential tower with staggered balconies", title: "Meghna\nHeights", label: "Meghna Heights", text: "Gulshan 2 · 14 floors of lake-facing apartments", meta: ["3–4 bed apartments", "Handover 2027", "From ৳3.2Cr"], cta: { label: "Check availability", href: "#units" } },
+  { image: "/estate/kitchen.webp", alt: "A dark kitchen with a long island and pendant lights", title: "Kitchens made\nfor company", label: "Kitchens", text: "A long island, quartz tops and a pantry wall.", meta: ["Quartz tops", "Built-in appliances"] },
+  { image: "/estate/townhouses.webp", alt: "A row of brick and white townhouses", title: "Banani\nTownhouses", label: "Banani Townhouses", text: "Six family homes on a quiet, tree-lined lane.", meta: ["4 bedrooms", "Roof terrace", "From ৳5.9Cr"], cta: { label: "Register interest", href: "#register" } },
+  { image: "/estate/tower-night.webp", alt: "The residential tower lit up at night", title: "Evenings at\nMeghna Heights", label: "Meghna at night", text: "Sky lounge, rooftop pool and 24-hour concierge.", meta: ["Rooftop pool", "Concierge"] },
+];
+
+function heroPreview(Comp: typeof HeroMaskSlider, order: number[]) {
+  return function HeroPreview() {
+    return <Comp slides={order.map((i) => estateSlides[i])} height="100svh" />;
+  };
+}
+
+function BuildingSelectorPreview() {
+  const left = [5, 0, 1, 2, 3, 0, 4, 2, 6, 1, 0, 3, 5, 2];
+  const floors = (floorShapes as [number, number][][]).map((points, f) => ({
+    id: String(f),
+    label: f === 0 ? "Ground · Lobby & shops" : f === floorShapes.length - 1 ? `Floor ${f} · Penthouses` : `Floor ${f}`,
+    points,
+    available: f === 0 ? undefined : left[f],
+    total: f === 0 ? undefined : 6,
+    price: f === 0 ? undefined : `From ৳${(2.6 + f * 0.12).toFixed(1)}Cr`,
+    note: f === 0 ? "Café, gym and parcel room" : undefined,
+  }));
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "32px clamp(12px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 20 }}>Choose your floor</h2>
+      <BuildingSelector image="/estate/tower-elev.webp" alt="Meghna Heights, front elevation" floors={floors} style={{ maxWidth: 1000 }} />
+    </div>
+  );
+}
+
+function PanoramaViewerPreview() {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "32px clamp(12px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 20 }}>Walk the living room</h2>
+      <PanoramaViewer
+        src="/estate/pano.webp"
+        alt="Living room of the Glass Pavilion, 360° view"
+        hotspots={[
+          { yaw: 0, pitch: -4, label: "Garden doors", text: "Full-height sliding glass onto the terrace." },
+          { yaw: 180, pitch: 0, label: "Feature wall", text: "Room for art up to 2 m wide." },
+          { yaw: -60, pitch: -28, label: "Oak floors", text: "Wide planks with underfloor heating." },
+        ]}
+      />
+    </div>
+  );
+}
+
+function MortgageCalculatorPreview() {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "32px clamp(12px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 20 }}>What would it cost each month?</h2>
+      <MortgageCalculator style={{ maxWidth: 980 }} />
+    </div>
+  );
+}
+
+function PropertyCardPreview() {
+  const im = (n: string, a: string) => ({ src: `/estate/${n}-sm.webp`, alt: a });
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "32px clamp(12px,4vw,48px)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 22, maxWidth: 1100 }}>
+        <PropertyCard href="#a" images={[im("villa-1", "The villa from the garden"), im("living", "Living room"), im("kitchen", "Kitchen"), im("bedroom", "Bedroom")]} price="৳8.5Cr" title="The Glass Pavilion" address="Sector 12, Purbachal, Dhaka" beds={5} baths={5} area="5,400 sq ft" badges={["New", "Private pool"]} />
+        <PropertyCard href="#b" images={[im("tower-1", "Meghna Heights"), im("living-empty", "Empty living room"), im("bathroom", "Bathroom")]} price="৳3.2Cr" title="Lake-view apartment" address="Road 90, Gulshan 2, Dhaka" beds={4} baths={3} area="2,650 sq ft" badges={["Handover 2027"]} />
+        <PropertyCard href="#c" images={[im("townhouses", "The townhouse row"), im("kitchen", "Kitchen"), im("bedroom", "Bedroom")]} price="৳2.8L" priceNote="/month" title="Banani townhouse" address="Road 11, Banani, Dhaka" beds={4} baths={4} area="3,100 sq ft" badges={["For rent"]} />
+      </div>
+    </div>
+  );
+}
+
+const planRooms = [
+  { id: "living", name: "Living & dining", size: "34 m²", points: [[0, 0], [520, 0], [520, 420], [0, 420]] as [number, number][], image: "/estate/living-sm.webp", note: "Garden doors along the whole wall" },
+  { id: "kitchen", name: "Kitchen", size: "12 m²", points: [[520, 0], [760, 0], [760, 260], [520, 260]] as [number, number][], image: "/estate/kitchen-sm.webp", note: "Island with seating for three" },
+  { id: "bed1", name: "Main bedroom", size: "19 m²", points: [[760, 0], [1000, 0], [1000, 380], [760, 380]] as [number, number][], image: "/estate/bedroom-sm.webp", note: "Walk-in wardrobe" },
+  { id: "bath1", name: "En-suite", size: "6 m²", points: [[760, 380], [1000, 380], [1000, 520], [760, 520]] as [number, number][], image: "/estate/bathroom-sm.webp" },
+  { id: "hall", name: "Hall", size: "9 m²", points: [[520, 260], [760, 260], [760, 520], [520, 520]] as [number, number][] },
+  { id: "bed2", name: "Bedroom 2", size: "14 m²", points: [[0, 420], [330, 420], [330, 700], [0, 700]] as [number, number][], image: "/estate/bedroom-sm.webp" },
+  { id: "bath2", name: "Bath", size: "5 m²", points: [[330, 420], [520, 420], [520, 600], [330, 600]] as [number, number][], image: "/estate/bathroom-sm.webp" },
+  { id: "store", name: "Store", size: "3 m²", points: [[330, 600], [520, 600], [520, 700], [330, 700]] as [number, number][] },
+  { id: "bed3", name: "Bedroom 3", size: "13 m²", points: [[520, 520], [1000, 520], [1000, 700], [520, 700]] as [number, number][], image: "/estate/bedroom-sm.webp" },
+];
+
+function PlanDoors() {
+  // door swings and a sofa, drawn in plan units
+  return (
+    <g fill="none" stroke="currentColor" strokeWidth="3">
+      <path d="M520 330 A70 70 0 0 1 450 400" /><path d="M640 260 A60 60 0 0 1 700 320" /><path d="M760 300 A60 60 0 0 0 700 360" />
+      <path d="M330 470 A50 50 0 0 0 380 420" /><path d="M600 520 A60 60 0 0 0 660 580" />
+      <rect x="60" y="300" width="240" height="70" rx="14" /><rect x="320" y="120" width="140" height="90" rx="10" />
+      <rect x="820" y="60" width="140" height="180" rx="10" />
+    </g>
+  );
+}
+
+function FloorPlanPreview() {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "32px clamp(12px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 20 }}>Type C · 3 bedrooms</h2>
+      <FloorPlan viewBox="0 0 1000 700" rooms={planRooms} title="Type C, 1,850 sq ft" summary="Hover or tap a room to see it." style={{ maxWidth: 1150 }}>
+        <PlanDoors />
+      </FloorPlan>
+    </div>
+  );
+}
+
+function MiniPlan({ variant }: { variant: number }) {
+  const rooms = variant === 0
+    ? [[0, 0, 600, 260], [600, 0, 1000, 260], [0, 260, 1000, 700]]
+    : variant === 3
+    ? [[0, 0, 1000, 420], [0, 420, 500, 700], [500, 420, 1000, 700]]
+    : [[0, 0, 500, 350], [500, 0, 1000, 350], [0, 350, 500, 700], [500, 350, 1000, 700]];
+  return (
+    <svg viewBox="-20 -20 1040 740" aria-hidden="true">
+      {rooms.map(([a, b, c, d], i) => (
+        <rect key={i} x={a} y={b} width={c - a} height={d - b} fill={["#dbe4ee", "#e7edf3", "#d3dde8", "#e2e8ef"][i % 4]} stroke="#20242a" strokeWidth="12" />
+      ))}
+      {variant === 0 ? <text x="500" y="500" textAnchor="middle" fontSize="60" fill="#20242a" fontWeight="700">LOBBY</text> : null}
+    </svg>
+  );
+}
+
+function FloorStackPreview() {
+  const levels = [
+    { id: "g", label: "Ground", plan: <MiniPlan variant={0} />, info: "Lobby, café, parcel room and parking ramp.", facts: ["Café", "Gym", "Parcel room"] },
+    { id: "1", label: "Floors 1–6", plan: <MiniPlan variant={1} />, info: "Four apartments per floor, each with a corner balcony.", facts: ["4 apartments", "2–3 beds", "From ৳1.9Cr"] },
+    { id: "2", label: "Floors 7–12", plan: <MiniPlan variant={2} />, info: "Lake views from every living room.", facts: ["4 apartments", "3 beds", "From ৳2.7Cr"] },
+    { id: "p", label: "Penthouses", plan: <MiniPlan variant={3} />, info: "Two duplex penthouses with private terraces.", facts: ["2 duplexes", "4 beds", "From ৳7.8Cr"] },
+  ];
+  return (
+    <div style={{ padding: "0 clamp(12px,4vw,48px)" }}>
+      <Spacer h="70vh"><h2 className="pv-title">Inside Meghna Heights</h2></Spacer>
+      <FloorStack levels={levels} />
+      <Spacer h="60vh"><Hint>Scroll, then hover or pick a floor</Hint></Spacer>
+    </div>
+  );
+}
+
+function UnitTablePreview() {
+  const facing = ["Lake", "Garden", "City", "South"];
+  const st = ["available", "available", "reserved", "available", "sold", "available", "sold"] as const;
+  const units = Array.from({ length: 24 }, (_, i) => {
+    const floor = 12 - Math.floor(i / 2), beds = [3, 4, 2, 3][i % 4];
+    const area = beds === 2 ? 1250 : beds === 3 ? 1850 : 2650;
+    return { id: `u${i}`, unit: `${floor}${"ABCD"[i % 4]}`, floor, beds, area, price: Math.round(area * (15500 + floor * 260) / 1e5) * 1e5, status: st[(i * 3) % 7], facing: facing[i % 4], href: "#unit" };
+  });
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", alignContent: "center", padding: "32px clamp(12px,4vw,48px)" }}>
+      <h2 className="pv-title" style={{ marginBottom: 20 }}>Available apartments</h2>
+      <UnitTable units={units} style={{ maxWidth: 1100 }} />
+    </div>
+  );
+}
+
 export const previews: Record<string, () => ReactNode> = {
   "page-transition": PageTransitionPreview,
   "context-cursor": ContextCursorPreview,
@@ -1611,6 +1786,23 @@ export const previews: Record<string, () => ReactNode> = {
   "logo-marquee": LogoMarqueePreview,
   "logo-showcase": LogoShowcasePreview,
   "logo-orbit": LogoOrbitPreview,
+  "building-selector": BuildingSelectorPreview,
+  "panorama-viewer": PanoramaViewerPreview,
+  "mortgage-calculator": MortgageCalculatorPreview,
+  "property-card": PropertyCardPreview,
+  "floor-plan": FloorPlanPreview,
+  "floor-stack": FloorStackPreview,
+  "unit-table": UnitTablePreview,
+  "hero-mask": heroPreview(HeroMaskSlider, [0, 1, 2, 3, 4, 5]),
+  "hero-circle": heroPreview(HeroCircleSlider, [2, 0, 4, 1, 5, 3]),
+  "hero-cube": heroPreview(HeroCubeSlider, [4, 2, 0, 5, 1, 3]),
+  "hero-flip": heroPreview(HeroFlipSlider, [1, 3, 0, 2, 5, 4]),
+  "hero-blinds": heroPreview(HeroBlindsSlider, [5, 2, 4, 0, 1, 3]),
+  "hero-tiles": heroPreview(HeroTilesSlider, [3, 1, 0, 4, 2, 5]),
+  "hero-doors": heroPreview(HeroDoorsSlider, [0, 4, 2, 1, 3, 5]),
+  "hero-parallax": heroPreview(HeroParallaxSlider, [2, 5, 0, 4, 1, 3]),
+  "hero-stack": heroPreview(HeroStackSlider, [4, 0, 5, 2, 3, 1]),
+  "hero-liquid": heroPreview(HeroLiquidSlider, [1, 0, 2, 5, 4, 3]),
   "logo-filter": LogoFilterPreview,
   "particle-morph": ParticleMorphPreview,
   "text-dissolve": TextDissolvePreview,

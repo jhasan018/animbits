@@ -2,7 +2,7 @@ export type Prop = [name: string, type: string, def: string, desc: string];
 export type Doc = {
   id: string;
   name: string;
-  group: "Page flow" | "Text" | "Scroll" | "Images" | "Commerce" | "Forms" | "Data" | "Logos" | "Maps" | "Effects" | "Showpieces";
+  group: "Page flow" | "Heroes" | "Real estate" | "Text" | "Scroll" | "Images" | "Commerce" | "Forms" | "Data" | "Logos" | "Maps" | "Effects" | "Showpieces";
   path: string;
   summary: string;
   seeIt?: { href: string; label: string };
@@ -334,7 +334,7 @@ const pad = (i: number) => String(i + 1).padStart(3, "0");
     seeIt: { href: "/demo/work/padma-riverfront", label: "Padma Riverfront case study" },
     example: `import { VideoScrubCard } from "animbits/video-scrub-card";
 
-<VideoScrubCard src="/walk.mp4" poster="/walk.webp" alt="Walking the promenade" style={{ aspectRatio: "16 / 9" }}>
+<VideoScrubCard src="/walk.mp4" poster="/walk.webp" alt="Walking around the villa" style={{ aspectRatio: "16 / 9" }}>
   <h3>Walk the promenade</h3>
 </VideoScrubCard>`,
     notes: ["For smooth scrubbing, encode with frequent keyframes: ffmpeg -i in.mp4 -an -c:v libx264 -crf 26 -g 6 -movflags +faststart out.mp4"],
@@ -798,8 +798,8 @@ const pad = (i: number) => String(i + 1).padStart(3, "0");
 <RingGallery
   cardWidth={220}
   items={[
-    { src: "/work/nodi.webp", alt: "Nodi Coffee bag and mug", caption: "Nodi Coffee" },
-    { src: "/work/padma.webp", alt: "Riverfront pavilion", caption: "Padma Riverfront" },
+    { src: "/work/nodi.webp", alt: "A furnished living room", caption: "Nodi Coffee" },
+    { src: "/work/padma.webp", alt: "Riverfront pavilion", caption: "The Glass Pavilion" },
     // …6 or more works best
   ]}
   onSelect={(i) => console.log(i)}
@@ -1182,7 +1182,7 @@ const dhaka: [number, number] = [23.81, 90.41];
       "A picture that ripples like liquid under the cursor, with a red and blue split when the cursor moves fast, and optionally while the page scrolls. The real <img> stays underneath for screen readers and browsers without WebGL, and the GPU only runs while something is moving.",
     example: `import { LiquidImage } from "animbits/liquid-image";
 
-<LiquidImage src="/work/jamdani.webp" alt="Jamdani Archive poster" style={{ aspectRatio: "4 / 3" }} />`,
+<LiquidImage src="/work/jamdani.webp" alt="A dark kitchen with a long island" style={{ aspectRatio: "4 / 3" }} />`,
     notes: ["Pictures from another domain need CORS headers; without them it keeps the plain picture."],
     props: [
       ["src / alt", "string", "", ""],
@@ -1294,7 +1294,7 @@ const dhaka: [number, number] = [23.81, 90.41];
       "A picture that moves a little slower than its frame as you scroll, for a sense of depth. The picture is made just tall enough that no edge ever shows, and it only works while on screen.",
     example: `import { ParallaxImage } from "animbits/parallax-image";
 
-<ParallaxImage src="/work/padma.webp" alt="Riverfront pavilion at dusk" style={{ aspectRatio: "21 / 9" }} speed={0.2} />`,
+<ParallaxImage src="/work/padma.webp" alt="The Glass Pavilion from the garden" style={{ aspectRatio: "21 / 9" }} speed={0.2} />`,
     props: [
       ["src / alt", "string", "", ""],
       ["speed", "number", "0.15", "Drift as a share of the frame height (−0.4 to 0.4)."],
@@ -1361,7 +1361,7 @@ const dhaka: [number, number] = [23.81, 90.41];
 
 <Lightbox
   images={[
-    { src: "/work/nodi-2400.webp", thumb: "/work/nodi-600.webp", alt: "Nodi Coffee bag and mug", caption: "Nodi Coffee" },
+    { src: "/work/nodi-2400.webp", thumb: "/work/nodi-600.webp", alt: "A furnished living room", caption: "Nodi Coffee" },
     { src: "/work/padma-2400.webp", thumb: "/work/padma-600.webp", alt: "Riverfront pavilion" },
   ]}
 />`,
@@ -1993,6 +1993,570 @@ toast("Photo deleted", { action: { label: "Undo", onClick: restore } });`,
       ["countLabel", "(n, tab) => string | null", '"n clients"', ""],
     ],
   },
+  {
+    id: "hero-mask",
+    name: "HeroMaskSlider",
+    group: "Heroes",
+    path: "animbits/hero-mask",
+    summary:
+      "Full-screen hero slider for property and project pages. A slanted mask sweeps across the hero, led by a thin band of light, while the new image settles from a slow zoom. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroMaskSlider } from "animbits/hero-mask";
+
+<HeroMaskSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "hero-circle",
+    name: "HeroCircleSlider",
+    group: "Heroes",
+    path: "animbits/hero-circle",
+    summary:
+      "Full-screen hero slider for property and project pages. The next property opens as a circle from wherever you click, tap or swipe, with a ripple ring running ahead of it. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroCircleSlider } from "animbits/hero-circle";
+
+<HeroCircleSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "hero-cube",
+    name: "HeroCubeSlider",
+    group: "Heroes",
+    path: "animbits/hero-cube",
+    summary:
+      "Full-screen hero slider for property and project pages. The hero turns like a 3D cube, pulling back a little mid-turn so you feel the depth. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroCubeSlider } from "animbits/hero-cube";
+
+<HeroCubeSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "hero-flip",
+    name: "HeroFlipSlider",
+    group: "Heroes",
+    path: "animbits/hero-flip",
+    summary:
+      "Full-screen hero slider for property and project pages. Vertical panels flip over in 3D one after another, with the next image printed on their backs. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroFlipSlider } from "animbits/hero-flip";
+
+<HeroFlipSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "hero-blinds",
+    name: "HeroBlindsSlider",
+    group: "Heroes",
+    path: "animbits/hero-blinds",
+    summary:
+      "Full-screen hero slider for property and project pages. Blinds open across the screen, each one sliding its slice of the next image into place. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroBlindsSlider } from "animbits/hero-blinds";
+
+<HeroBlindsSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "hero-tiles",
+    name: "HeroTilesSlider",
+    group: "Heroes",
+    path: "animbits/hero-tiles",
+    summary:
+      "Full-screen hero slider for property and project pages. The next image builds up from tiles that pop in, rippling outward from where you click. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroTilesSlider } from "animbits/hero-tiles";
+
+<HeroTilesSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "hero-doors",
+    name: "HeroDoorsSlider",
+    group: "Heroes",
+    path: "animbits/hero-doors",
+    summary:
+      "Full-screen hero slider for property and project pages. The current image swings open like a pair of doors onto the next property. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroDoorsSlider } from "animbits/hero-doors";
+
+<HeroDoorsSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "hero-parallax",
+    name: "HeroParallaxSlider",
+    group: "Heroes",
+    path: "animbits/hero-parallax",
+    summary:
+      "Full-screen hero slider for property and project pages. Slides push across while each image travels at half speed inside its frame, for a deep, filmic slide. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroParallaxSlider } from "animbits/hero-parallax";
+
+<HeroParallaxSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "hero-stack",
+    name: "HeroStackSlider",
+    group: "Heroes",
+    path: "animbits/hero-stack",
+    summary:
+      "Full-screen hero slider for property and project pages. Slides behave like a stack of cards in 3D: the current one lifts toward you and away while the next rises from behind. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroStackSlider } from "animbits/hero-stack";
+
+<HeroStackSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "hero-liquid",
+    name: "HeroLiquidSlider",
+    group: "Heroes",
+    path: "animbits/hero-liquid",
+    summary:
+      "Full-screen hero slider for property and project pages. A liquid, noise-driven dissolve with a light colour split, drawn on the GPU with WebGL. Falls back to a crossfade. Autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, and a card that previews the next slide.",
+    example: `import { HeroLiquidSlider } from "animbits/hero-liquid";
+
+<HeroLiquidSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\\nResidences",          // \\n starts a new line
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+    // …
+  ]}
+/>`,
+    notes: [
+      "Autoplay pauses on hover, off-screen and in background tabs, and there's always a pause button. With reduced motion the slides crossfade.",
+      "Images are plain <img> tags (object-fit: cover), so Next.js static imports, CDN URLs and srcset all work.",
+    ],
+    props: [
+      ["slides", "{ image, alt?, title, text?, meta?, cta?, label? }[]", "", "title can hold \\n line breaks."],
+      ["autoplay", "number", "6500", "ms per slide; 0 turns it off."],
+      ["duration", "number", "", "Transition length in ms."],
+      ["height", "string", '"min(100svh, 920px)"', ""],
+      ["nextCard", "boolean", "true", "Card showing the next slide."],
+      ["shade", "number", "0.55", "Darkening behind the text, 0–1."],
+      ["accent", "string", '"#ffffff"', "Progress bars and focus ring."],
+      ["label / labels", "", "", "Accessible names, e.g. in Bangla."],
+      ["onChange", "(index) => void", "", ""],
+    ],
+  },
+  {
+    id: "building-selector",
+    name: "BuildingSelector",
+    group: "Real estate",
+    path: "animbits/building-selector",
+    summary:
+      "Pick a floor on the building itself. Hovering or focusing a floor lights it up on the render and shows how many apartments are left and from what price, with a filling bar; sold-out floors are greyed and can't be picked. The floors sweep up bottom to top when it scrolls into view, and a floor list beside it works with the keyboard.",
+    example: `import { BuildingSelector } from "animbits/building-selector";
+
+<BuildingSelector
+  image="/meghna/elevation.webp"
+  alt="Meghna Heights, front elevation"
+  onSelect={(f) => router.push(\`/meghna/floors/\${f.id}\`)}
+  floors={[
+    // outlines as [x, y] points in % of the image
+    { id: "9", label: "Floor 9", points: [[36, 47], [64, 47], [64, 44], [36, 44]], available: 4, total: 6, price: "From ৳3.4Cr" },
+    { id: "10", label: "Floor 10", points: [[36, 44], [64, 44], [64, 41], [36, 41]], available: 0, total: 6 },
+  ]}
+/>`,
+    notes: ["Floor outlines are polygons in percent, so they stay on the building at any size. Trace them once over your render (any image editor shows pixel positions; divide by the image size)."],
+    props: [
+      ["image / alt", "string", "", ""],
+      ["floors", "{ id, label, points, available?, total?, price?, note?, href? }[]", "", "available: 0 marks it sold out."],
+      ["color / soldColor", "string", '"#3b82f6" / "#9ca3af"', ""],
+      ["list", "boolean", "true", "Floor list beside the image."],
+      ["onSelect", "(floor) => void", "", ""],
+      ["labels", "{ available, soldOut, view, floors }", "", ""],
+    ],
+  },
+  {
+    id: "panorama-viewer",
+    name: "PanoramaViewer",
+    group: "Real estate",
+    path: "animbits/panorama-viewer",
+    summary:
+      "A 360° room viewer drawn with WebGL: drag or swipe to look around with a smooth fling, pinch or use the buttons to zoom, go full screen, and tap pulsing hotspots for details. It turns slowly until someone touches it. Takes any equirectangular (2:1) photo or render.",
+    example: `import { PanoramaViewer } from "animbits/panorama-viewer";
+
+<PanoramaViewer
+  src="/tours/living-360.webp"
+  alt="Living room, 360° view"
+  hotspots={[
+    { yaw: 0, pitch: -5, label: "Garden doors", text: "Full-height sliding glass, 4.2 m wide." },
+    { yaw: 120, pitch: -20, label: "Oak floors" },
+  ]}
+/>`,
+    notes: [
+      "Arrow keys look around and + / − zoom once it has focus. Ctrl/⌘ + scroll zooms so the page still scrolls. With reduced motion it doesn't turn by itself.",
+      "Without WebGL it shows the photo flat.",
+    ],
+    props: [
+      ["src / alt", "string", "", "2:1 equirectangular image."],
+      ["yaw / pitch / fov", "number", "0 / 0 / 80", "Starting view, degrees."],
+      ["autoRotate", "number", "4", "Degrees per second; 0 is off."],
+      ["hotspots", "{ yaw, pitch, label, text?, onClick? }[]", "[]", ""],
+      ["height", "string", '"min(78vh, 640px)"', ""],
+      ["labels", "{ hint, zoomIn, zoomOut, fullscreen }", "", ""],
+    ],
+  },
+  {
+    id: "mortgage-calculator",
+    name: "MortgageCalculator",
+    group: "Real estate",
+    path: "animbits/mortgage-calculator",
+    summary:
+      "A home-loan calculator with four sliders (price, down payment, rate, years). The monthly payment counts to its new value as you drag and the ring re-splits into loan and interest, with the totals underneath.",
+    example: `import { MortgageCalculator } from "animbits/mortgage-calculator";
+
+<MortgageCalculator price={12000000} downPercent={20} rate={9.5} years={20} />`,
+    notes: ["Uses the standard fixed-rate formula. Money shows in taka with Indian digit grouping by default; pass format for another currency."],
+    props: [
+      ["price / downPercent / rate / years", "number", "1.2Cr / 20 / 9.5 / 20", "Starting values."],
+      ["priceRange", "[min, max]", "[20L, 10Cr]", ""],
+      ["format", "(n) => string", "৳ en-IN", ""],
+      ["colors", "[loan, interest]", '["#3b82f6", "#93c5fd"]', ""],
+      ["onChange", "({ monthly, loan, interest, total }) => void", "", ""],
+      ["labels", "{ price, down, rate, years, monthly, … }", "", ""],
+    ],
+  },
+  {
+    id: "property-card",
+    name: "PropertyCard",
+    group: "Real estate",
+    path: "animbits/property-card",
+    summary:
+      "A listing card: move across the photo to flip through it (swipe on phones), save it with a heart that pops, and read price, address, beds, baths and size. The whole card is one link and lifts on hover.",
+    example: `import { PropertyCard } from "animbits/property-card";
+
+<PropertyCard
+  href="/listings/gulshan-2-lakeview"
+  images={[{ src: "/l/1.webp", alt: "Living room" }, { src: "/l/2.webp", alt: "Kitchen" }]}
+  price="৳3.2Cr"
+  title="Lake-view apartment"
+  address="Road 90, Gulshan 2, Dhaka"
+  beds={4} baths={3} area="2,650 sq ft"
+  badges={["New"]}
+/>`,
+    notes: [],
+    props: [
+      ["images", "{ src, alt }[]", "", ""],
+      ["title / price / priceNote / address", "", "", "priceNote e.g. \"/month\"."],
+      ["beds / baths / area", "number / number / string", "", ""],
+      ["badges", "string[]", "[]", ""],
+      ["href", "string", "", "Makes the card a link."],
+      ["saved / onSave", "boolean / (saved) => void", "", "Leave saved out to keep it inside."],
+      ["accent", "string", '"#ef4444"', "Heart colour."],
+    ],
+  },
+  {
+    id: "floor-plan",
+    name: "FloorPlan",
+    group: "Real estate",
+    path: "animbits/floor-plan",
+    summary:
+      "An interactive floor plan drawn in SVG. The walls draw themselves in when it scrolls into view, then hovering, focusing or tapping a room fills it and the panel beside it shows the room's name, size and photo.",
+    example: `import { FloorPlan } from "animbits/floor-plan";
+
+<FloorPlan
+  viewBox="0 0 1000 700"
+  title="3-bed, 1,850 sq ft"
+  rooms={[
+    { id: "living", name: "Living", size: "24 m²", points: [[0, 0], [450, 0], [450, 400], [0, 400]], image: "/plan/living.webp" },
+    { id: "kitchen", name: "Kitchen", size: "11 m²", points: [[450, 0], [700, 0], [700, 250], [450, 250]] },
+  ]}
+/>`,
+    notes: ["Rooms are polygons in your own plan units (set viewBox to match). Put doors, furniture or arrows as SVG children; they fade in after the walls."],
+    props: [
+      ["rooms", "{ id, name, size?, points, image?, imageAlt?, note? }[]", "", ""],
+      ["viewBox", "string", "", "e.g. \"0 0 1000 700\"."],
+      ["children", "SVG", "", "Doors, furniture, labels."],
+      ["wall", "number", "10", "Wall thickness in plan units."],
+      ["panel / title / summary", "", "true", "The side panel."],
+      ["accent", "string", '"#3b82f6"', ""],
+      ["onSelect", "(room) => void", "", ""],
+    ],
+  },
+  {
+    id: "floor-stack",
+    name: "FloorStack",
+    group: "Real estate",
+    path: "animbits/floor-stack",
+    summary:
+      "A building's floors as a 3D stack of plates that spread apart as it scrolls into view. Hover or focus a level to lift it out of the stack; choose it and the whole stack turns to show that floor's plan face-on, with its details beside it.",
+    example: `import { FloorStack } from "animbits/floor-stack";
+
+<FloorStack
+  levels={[                                   // bottom first
+    { id: "g", label: "Ground", plan: "/plans/ground.svg", info: "Lobby, café and gym" },
+    { id: "1", label: "Floor 1", plan: "/plans/typical.svg", facts: ["4 apartments", "From ৳2.9Cr"] },
+  ]}
+/>`,
+    notes: ["plan can be an image URL or your own element (an inline SVG plan works well)."],
+    props: [
+      ["levels", "{ id, label, plan, info?, facts? }[]", "", "Bottom level first."],
+      ["size", "number", "420", "Plate size in px."],
+      ["gap", "number", "70", "Space between plates when apart."],
+      ["accent / plate", "string", '"#3b82f6" / "#f4f5f7"', ""],
+    ],
+  },
+  {
+    id: "unit-table",
+    name: "UnitTable",
+    group: "Real estate",
+    path: "animbits/unit-table",
+    summary:
+      "An availability table for a project: filter by bedrooms, switch to available units only, and sort by unit, floor, beds, size or price. Rows glide to their new places instead of jumping, and status shows as coloured pills.",
+    example: `import { UnitTable } from "animbits/unit-table";
+
+<UnitTable
+  units={[
+    { id: "9b", unit: "9B", floor: 9, beds: 3, area: 1850, price: 32500000, status: "available", facing: "Lake", href: "/units/9b" },
+    { id: "9c", unit: "9C", floor: 9, beds: 4, area: 2650, price: 0, status: "sold" },
+  ]}
+/>`,
+    notes: ["It's a real <table> with sortable column headers (aria-sort), so screen readers read it as a table."],
+    props: [
+      ["units", "{ id, unit, floor, beds, area, price, status, facing?, href? }[]", "", "status: available, reserved or sold."],
+      ["format", "(n) => string", "৳ lakh / crore", ""],
+      ["areaUnit", "string", '"sq ft"', ""],
+      ["availableOnly", "boolean", "false", "Starting state of the switch."],
+      ["accent", "string", '"#3b82f6"', ""],
+      ["labels", "{ … }", "", "Every word, e.g. in Bangla."],
+    ],
+  },
 ];
 
-export const groups = ["Page flow", "Text", "Scroll", "Images", "Commerce", "Forms", "Data", "Logos", "Maps", "Effects", "Showpieces"] as const;
+export const groups = ["Page flow", "Heroes", "Real estate", "Text", "Scroll", "Images", "Commerce", "Forms", "Data", "Logos", "Maps", "Effects", "Showpieces"] as const;

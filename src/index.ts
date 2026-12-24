@@ -69,6 +69,28 @@ export { default as LogoFilter, type FilterLogo } from "./LogoFilter";
 export { default as DotGlobe, type GlobeMarker, type GlobeArc } from "./DotGlobe";
 export { default as PropertyMap, type Plot, type PlotStatus, type MapPin } from "./PropertyMap";
 
+// Hero sliders
+export { default as HeroMaskSlider } from "./HeroMaskSlider";
+export { default as HeroCircleSlider } from "./HeroCircleSlider";
+export { default as HeroCubeSlider } from "./HeroCubeSlider";
+export { default as HeroFlipSlider } from "./HeroFlipSlider";
+export { default as HeroBlindsSlider } from "./HeroBlindsSlider";
+export { default as HeroTilesSlider } from "./HeroTilesSlider";
+export { default as HeroDoorsSlider } from "./HeroDoorsSlider";
+export { default as HeroParallaxSlider } from "./HeroParallaxSlider";
+export { default as HeroStackSlider } from "./HeroStackSlider";
+export { default as HeroLiquidSlider } from "./HeroLiquidSlider";
+export type { HeroSlide, HeroSliderProps } from "./lib/hero";
+
+// Real estate
+export { default as BuildingSelector, type BuildingFloor } from "./BuildingSelector";
+export { default as PanoramaViewer, type PanoHotspot } from "./PanoramaViewer";
+export { default as MortgageCalculator } from "./MortgageCalculator";
+export { default as PropertyCard } from "./PropertyCard";
+export { default as FloorPlan, type PlanRoom } from "./FloorPlan";
+export { default as FloorStack, type StackLevel } from "./FloorStack";
+export { default as UnitTable, type Unit } from "./UnitTable";
+
 // Maps live on their own paths (animbits/map-view, animbits/store-locator, …) because they need the
 // optional maplibre-gl package; exporting them here would make every bundle look for it.
 

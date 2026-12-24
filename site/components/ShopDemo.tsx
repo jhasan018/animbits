@@ -43,7 +43,7 @@ export default function ShopDemo() {
         </div>
         <div className="shop-body">
           <div ref={viewerRef} className="shop-viewer">
-            <Product360 src={(i) => `/spin/mug/${pad(i)}.webp`} count={48} alt="Field Mug with turmeric glaze and a bare clay foot" style={{ aspectRatio: "1" }} />
+            <Product360 src={(i) => `/spin/mug/${pad(i)}.webp`} count={36} alt="The Glass Pavilion, model view" style={{ aspectRatio: "1" }} />
           </div>
           <div className="shop-info">
             <p className="small muted" style={{ margin: 0 }}>Ceramics</p>

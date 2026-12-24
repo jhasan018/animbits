@@ -2,6 +2,12 @@
 
 Animation components for custom React and Next.js sites, with correct Bangla and Indic text.
 
+- **Heroes:** ten full-screen hero sliders with mask, circle, 3D cube, 3D flip, blinds, tiles, doors, parallax, 3D stack and WebGL liquid transitions.
+- **Real estate:** pick a floor on the building, walk a room in 360°, explore floor plans and an exploded floor stack, filter available units, list properties and work out a mortgage.
+- **Maps, logos, scroll, text, images, commerce, forms and data:** see the sections below.
+
+Every component is one import, needs no setup, respects reduced motion and works with the keyboard.
+
 > **Upgrading from 0.2?** Version 1.0 replaced the 0.2 effects with components for real client sites: page transitions, scroll stories, forms and pricing. Four showpieces from 0.2 stay. If you use other 0.2 effects, pin `animbits@0.2`.
 
 See every component working together on a demo site: **https://animbits.vercel.app**
@@ -926,6 +932,136 @@ import { PropertyMap } from "animbits/property-map";
 ```
 
 **Props**: `src`, `alt`, `width`, `height`, `plots`, `pins`, `viewHeight`, `statusColors`, `statusLabels`, `legend`, `locale`, `currency`, `formatPrice`, `linkLabel`, `maxZoom`, `onSelect`, `renderCard`, `label`, `className`, `style`. Plot and pin coordinates are in the picture's own pixels.
+
+## Heroes
+
+Ten full-screen hero sliders for property and project pages. They share one engine (autoplay with progress bars and a pause button, arrows, swipe, keyboard, captions that rise in line by line, a card previewing the next slide, pause on hover and off-screen, crossfade with reduced motion) and differ in the transition. Every one takes the same props, so you can swap between them freely.
+
+```tsx
+import { HeroCubeSlider } from "animbits/hero-cube";
+
+<HeroCubeSlider
+  slides={[
+    {
+      image: "/projects/lakeview.webp",
+      alt: "Lakeview Residences at dusk",
+      title: "Lakeview\nResidences",
+      text: "Gulshan 2, Dhaka · Handover 2027",
+      meta: ["3–4 bed apartments", "From ৳3.2Cr"],
+      cta: { label: "Book a visit", href: "/lakeview" },
+    },
+  ]}
+/>
+```
+
+Props: `slides` (`{ image, alt?, title, text?, meta?, cta?, label? }`, with `\n` in `title` for line breaks), `autoplay` (ms, 0 off), `duration`, `height`, `nextCard`, `shade`, `accent`, `label`, `labels`, `onChange`.
+
+| Component | Transition |
+| --- | --- |
+| `HeroMaskSlider` (`animbits/hero-mask`) | A slanted mask sweeps across, led by a thin band of light, while the new image settles from a zoom. |
+| `HeroCircleSlider` (`animbits/hero-circle`) | The next image opens as a circle from where you click or swipe, with a ripple ring. |
+| `HeroCubeSlider` (`animbits/hero-cube`) | The hero turns like a 3D cube, pulling back mid-turn. |
+| `HeroFlipSlider` (`animbits/hero-flip`) | Vertical panels flip over in 3D one after another. |
+| `HeroBlindsSlider` (`animbits/hero-blinds`) | Blinds open across the screen, each sliding its slice into place. |
+| `HeroTilesSlider` (`animbits/hero-tiles`) | Tiles pop in, rippling outward from where you click. |
+| `HeroDoorsSlider` (`animbits/hero-doors`) | The current image swings open like a pair of doors. |
+| `HeroParallaxSlider` (`animbits/hero-parallax`) | Slides push across while each image moves at half speed inside its frame. |
+| `HeroStackSlider` (`animbits/hero-stack`) | A 3D card stack: the current slide lifts toward you, the next rises from behind. |
+| `HeroLiquidSlider` (`animbits/hero-liquid`) | A liquid, noise-driven dissolve with a light colour split (WebGL; crossfades without it). |
+
+## Real estate
+
+### BuildingSelector
+
+Pick a floor on the building itself: hovering or focusing a floor lights it up and shows apartments left and the starting price; sold-out floors are greyed. Floors sweep up when it scrolls into view, and a floor list works with the keyboard.
+
+```tsx
+import { BuildingSelector } from "animbits/building-selector";
+
+<BuildingSelector
+  image="/meghna/elevation.webp"
+  alt="Meghna Heights, front elevation"
+  floors={[{ id: "9", label: "Floor 9", points: [[36, 47], [64, 47], [64, 44], [36, 44]], available: 4, total: 6, price: "From ৳3.4Cr" }]}
+  onSelect={(f) => console.log(f.id)}
+/>
+```
+
+Floor `points` are `[x, y]` in % of the image, so the outlines stay put at any size. Props: `color`, `soldColor`, `list`, `labels`.
+
+### PanoramaViewer
+
+A WebGL 360° room viewer for any 2:1 equirectangular photo or render: drag with a fling, pinch or buttons to zoom, full screen, and pulsing hotspots. It turns slowly until touched.
+
+```tsx
+import { PanoramaViewer } from "animbits/panorama-viewer";
+
+<PanoramaViewer src="/tours/living-360.webp" alt="Living room, 360° view" hotspots={[{ yaw: 0, pitch: -5, label: "Garden doors" }]} />
+```
+
+Props: `yaw`, `pitch`, `fov`, `autoRotate`, `hotspots`, `height`, `labels`. Arrow keys and + / − work once it has focus; Ctrl/⌘ + scroll zooms.
+
+### MortgageCalculator
+
+Four sliders (price, down payment, rate, years); the monthly payment counts to its new value and the ring re-splits loan and interest.
+
+```tsx
+import { MortgageCalculator } from "animbits/mortgage-calculator";
+
+<MortgageCalculator price={12000000} downPercent={20} rate={9.5} years={20} />
+```
+
+Props: `priceRange`, `format` (taka by default), `colors`, `onChange`, `labels`.
+
+### PropertyCard
+
+A listing card: move across the photo to flip through it (swipe on phones), a heart that pops, price, address, beds, baths and size. The card lifts on hover and is one link.
+
+```tsx
+import { PropertyCard } from "animbits/property-card";
+
+<PropertyCard href="/l/1" images={[{ src: "/l/1.webp", alt: "Living room" }]} price="৳3.2Cr" title="Lake-view apartment" address="Gulshan 2" beds={4} baths={3} area="2,650 sq ft" />
+```
+
+### FloorPlan
+
+An SVG floor plan whose walls draw themselves in on view; hovering, focusing or tapping a room fills it and shows its name, size and photo in the panel.
+
+```tsx
+import { FloorPlan } from "animbits/floor-plan";
+
+<FloorPlan
+  viewBox="0 0 1000 700"
+  rooms={[{ id: "living", name: "Living", size: "24 m²", points: [[0, 0], [450, 0], [450, 400], [0, 400]], image: "/plan/living.webp" }]}
+>
+  {/* optional doors and furniture in the same units */}
+</FloorPlan>
+```
+
+Props: `wall`, `accent`, `panel`, `title`, `summary`, `onSelect`.
+
+### FloorStack
+
+Floors as a 3D stack of plates that spread apart as it scrolls into view. Hover a level to lift it out; choose it to turn the stack and see its plan face-on.
+
+```tsx
+import { FloorStack } from "animbits/floor-stack";
+
+<FloorStack levels={[{ id: "g", label: "Ground", plan: "/plans/ground.svg" }, { id: "1", label: "Floor 1", plan: "/plans/typical.svg", facts: ["4 apartments"] }]} />
+```
+
+Props: `size`, `gap`, `accent`, `plate`. `plan` can be an image URL or your own element.
+
+### UnitTable
+
+An availability table with bedroom filters, an "available only" switch and sortable columns; rows glide to their new places.
+
+```tsx
+import { UnitTable } from "animbits/unit-table";
+
+<UnitTable units={[{ id: "9b", unit: "9B", floor: 9, beds: 3, area: 1850, price: 32500000, status: "available", facing: "Lake" }]} />
+```
+
+Props: `format`, `areaUnit`, `availableOnly`, `accent`, `labels`.
 
 ## Maps
 

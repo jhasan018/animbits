@@ -19,11 +19,11 @@ export default function Product() {
       <Tag names={["FrameScrub"]} />
       <FrameScrub
         src={(i) => `/frames/mug/desktop/${pad(i)}.webp`}
-        count={120}
-        mobile={{ src: (i) => `/frames/mug/mobile/${pad(i)}.webp`, count: 60 }}
+        count={40}
+        mobile={{ src: (i) => `/frames/mug/mobile/${pad(i)}.webp`, count: 40 }}
         scrollLength="320vh"
         background="#000"
-        alt="A turmeric-glazed mug turning, seen from the side and then from above"
+        alt="A slow walk around the Glass Pavilion, from the garden to the terrace"
         onProgress={(p) => {
           const el = ref.current;
           if (el) el.dataset.step = String(Math.min(3, Math.floor(p * 4)));
