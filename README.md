@@ -954,7 +954,17 @@ import { HeroCubeSlider } from "animbits/hero-cube";
 />
 ```
 
-Props: `slides` (`{ image, alt?, title, text?, meta?, cta?, label? }`, with `\n` in `title` for line breaks), `autoplay` (ms, 0 off), `duration`, `height`, `nextCard`, `shade`, `accent`, `label`, `labels`, `onChange`.
+Props:
+
+- `slides`: `{ image, alt?, title, text?, meta?, cta?, label? }[]`, with `\n` in `title` for line breaks.
+- Timing: `autoplay` (default `true`), `interval` (ms each slide stays, default `6500`), `duration` (ms the transition takes), `pauseOnHover`, `startIndex`.
+- Slow zoom: `kenBurns` (default `true`) and `zoom` (default `0.06`).
+- Controls, each `true` by default: `showProgress`, `showPause`, `showArrows`, `showCounter`, `nextCard`. Swipe and arrow keys always work.
+- Look: `height`, `shade`, `accent`, `label`, `labels`, `onChange`.
+
+```tsx
+<HeroMaskSlider slides={slides} interval={4000} duration={900} showPause={false} showCounter={false} />
+```
 
 | Component | Transition |
 | --- | --- |

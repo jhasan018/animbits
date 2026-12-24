@@ -86,7 +86,7 @@ export const flipFx: Effect = {
       const x0 = Math.round((W * i) / N), x1 = Math.round((W * (i + 1)) / N);
       const col = document.createElement("div");
       Object.assign(col.style, { position: "absolute", left: `${x0}px`, top: "0", width: `${x1 - x0}px`, height: `${H}px`, transformStyle: "preserve-3d" });
-      const front = piece(c.fromImg, W, H, x0, 0, x1 - x0, H);
+      const front = piece(c.fromImg, W, H, x0, 0, x1 - x0, H, c.fromScale);
       const back = piece(c.toImg, W, H, x0, 0, x1 - x0, H);
       [front, back].forEach((f) => Object.assign(f.style, { left: "0", backfaceVisibility: "hidden" }));
       (front.firstChild as HTMLElement).style.left = `${-x0}px`;
@@ -184,8 +184,8 @@ export const doorsFx: Effect = {
     const fx = layer(c);
     fx.style.perspective = "1600px";
     const half = Math.round(W / 2);
-    const left = piece(c.fromImg, W, H, 0, 0, half, H);
-    const right = piece(c.fromImg, W, H, half, 0, W - half, H);
+    const left = piece(c.fromImg, W, H, 0, 0, half, H, c.fromScale);
+    const right = piece(c.fromImg, W, H, half, 0, W - half, H, c.fromScale);
     left.style.transformOrigin = "0% 50%";
     right.style.transformOrigin = "100% 50%";
     [left, right].forEach((p) => (p.style.boxShadow = "0 0 60px rgba(0,0,0,.6)"));
@@ -313,7 +313,7 @@ export const liquidFx: Effect = {
     if (!sa || !sb) return fallback();
     gl.uniform1i(gl.getUniformLocation(pr, "a"), 0);
     gl.uniform1i(gl.getUniformLocation(pr, "b"), 1);
-    gl.uniform2f(gl.getUniformLocation(pr, "sa"), sa[0], sa[1]);
+    gl.uniform2f(gl.getUniformLocation(pr, "sa"), sa[0] / c.fromScale, sa[1] / c.fromScale); // match the old slide's zoom
     gl.uniform2f(gl.getUniformLocation(pr, "sb"), sb[0], sb[1]);
     gl.uniform1f(gl.getUniformLocation(pr, "dir"), c.dir);
     const ut = gl.getUniformLocation(pr, "t");

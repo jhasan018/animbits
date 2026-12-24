@@ -21,10 +21,28 @@ export type HeroSlide = {
 
 export type HeroSliderProps = {
   slides: HeroSlide[];
-  /** Time on each slide in ms. 0 turns autoplay off. */
-  autoplay?: number;
-  /** Length of the transition in ms. */
+  /** Move to the next slide by itself. A number is read as the interval in ms (0 turns it off). */
+  autoplay?: boolean | number;
+  /** How long each slide stays, in ms, when autoplay is on. */
+  interval?: number;
+  /** How long the transition takes, in ms. Each slider has its own default. */
   duration?: number;
+  /** Hold autoplay while the pointer is over the hero. */
+  pauseOnHover?: boolean;
+  /** Slow zoom on the image while a slide is showing. */
+  kenBurns?: boolean;
+  /** How far that zoom goes, e.g. 0.06 for 6%. */
+  zoom?: number;
+  /** The slide to start on. */
+  startIndex?: number;
+  /** Progress bars (also the slide buttons). */
+  showProgress?: boolean;
+  /** Play / pause button (shown only with autoplay). If you hide it, autoplay still pauses on hover and focus. */
+  showPause?: boolean;
+  /** Previous and next buttons. */
+  showArrows?: boolean;
+  /** The "01 / 06" counter. */
+  showCounter?: boolean;
   /** Height of the hero. Any CSS length. */
   height?: string;
   /** Show the card with the next slide's picture. */
@@ -52,6 +70,8 @@ export type FxCtx = {
   duration: number;
   /** Where the change started (pointer or button), 0..1 in the stage. */
   origin: { x: number; y: number };
+  /** Current zoom of the old slide (from the slow zoom), for effects that cut it into pieces. */
+  fromScale: number;
   /** Add an animation so it can be cut short. */
   track: (a: Animation) => Animation;
   /** Add an element that should be removed when the transition ends. */
@@ -72,14 +92,14 @@ export const EASE = "cubic-bezier(.77,0,.18,1)";
 export const EASE_OUT = "cubic-bezier(.22,1,.36,1)";
 
 /** A copy of the slide image, positioned to match the stage exactly (for strips, tiles and panels). */
-export function piece(src: HTMLImageElement, stageW: number, stageH: number, x: number, y: number, w: number, h: number) {
+export function piece(src: HTMLImageElement, stageW: number, stageH: number, x: number, y: number, w: number, h: number, scale = 1) {
   const box = document.createElement("div");
   Object.assign(box.style, { position: "absolute", left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, overflow: "hidden" });
   const img = document.createElement("img");
   img.src = src.currentSrc || src.src;
   img.alt = "";
   img.draggable = false;
-  Object.assign(img.style, { position: "absolute", left: `${-x}px`, top: `${-y}px`, width: `${stageW}px`, height: `${stageH}px`, objectFit: "cover", maxWidth: "none" });
+  Object.assign(img.style, { position: "absolute", left: `${-x}px`, top: `${-y}px`, width: `${stageW}px`, height: `${stageH}px`, objectFit: "cover", maxWidth: "none", transformOrigin: "50% 50%", transform: scale !== 1 ? `scale(${scale})` : "" });
   box.appendChild(img);
   return box;
 }
@@ -90,8 +110,17 @@ export { all as finished };
 /** The shared hero engine: slides, captions, controls, autoplay, swipe. Each effect only does the change. */
 export function HeroCore({
   slides,
-  autoplay = 6500,
+  autoplay = true,
+  interval = 6500,
   duration,
+  pauseOnHover = true,
+  kenBurns = true,
+  zoom = 0.06,
+  startIndex = 0,
+  showProgress = true,
+  showPause = true,
+  showArrows = true,
+  showCounter = true,
   height = "min(100svh, 920px)",
   nextCard = true,
   shade = 0.55,
@@ -114,16 +143,20 @@ export function HeroCore({
   };
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const n = slides.length;
-  const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(autoplay > 0);
+  const start = Math.max(0, Math.min(n - 1, startIndex));
+  const wait = typeof autoplay === "number" ? autoplay : interval;
+  const auto = autoplay !== false && autoplay !== 0 && wait > 0;
+  const [index, setIndex] = useState(start);
+  const [playing, setPlaying] = useState(auto);
   const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(true);
   const [busy, setBusy] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const progRef = useRef<HTMLSpanElement[]>([]);
   const running = useRef<{ anims: Animation[]; temps: HTMLElement[]; done: () => void } | null>(null);
-  const indexRef = useRef(0);
+  const indexRef = useRef(start);
   indexRef.current = index;
   const origin = useRef({ x: 0.5, y: 0.5 });
   const dur = duration ?? effect.duration;
@@ -137,13 +170,32 @@ export function HeroCore({
 
   const slideEl = (i: number) => stageRef.current?.querySelectorAll<HTMLElement>(":scope > .ab-hero-slide")[i];
 
-  // Slow push-in on the active image (restarted each time a slide comes in).
-  const kenBurns = useCallback((i: number) => {
-    const img = slideEl(i)?.querySelector("img");
-    if (!img || reduced.current) return;
-    img.getAnimations().forEach((a) => a.cancel());
-    img.animate([{ transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: Math.max(4000, autoplay + dur + 600), easing: "linear", fill: "forwards" });
-  }, [autoplay, dur]);
+  // Slow zoom while a slide is showing. It runs on a wrapper around the image, so it never fights the
+  // transition (which animates the image or the slide), and it starts from 1 only once the slide has arrived.
+  const kbEl = (i: number) => slideEl(i)?.querySelector<HTMLElement>(":scope > .ab-hero-kb");
+  const stopKB = (i: number) => kbEl(i)?.getAnimations().forEach((a) => a.cancel());
+  const startKB = useCallback(
+    (i: number) => {
+      const w = kbEl(i);
+      if (!w) return;
+      w.getAnimations().forEach((a) => a.cancel());
+      if (!kenBurns || reduced.current || !zoom) return;
+      w.animate([{ transform: "scale(1)" }, { transform: `scale(${1 + zoom})` }], {
+        duration: Math.max(4000, (auto ? wait : 9000) + dur),
+        easing: "cubic-bezier(.33,0,.4,1)",
+        fill: "forwards",
+      });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [kenBurns, zoom, auto, wait, dur],
+  );
+  const scaleOf = (el?: HTMLElement | null) => {
+    if (!el) return 1;
+    const t = getComputedStyle(el).transform;
+    if (!t || t === "none") return 1;
+    const m = t.match(/matrix\(([^,]+),\s*([^,]+)/);
+    return m ? Math.hypot(parseFloat(m[1]), parseFloat(m[2])) : 1;
+  };
 
   const finish = () => {
     const r = running.current;
@@ -179,7 +231,9 @@ export function HeroCore({
       stage.querySelectorAll<HTMLElement>(":scope > .ab-hero-slide").forEach((el, i) => {
         el.dataset.state = i === to ? "in" : i === cur ? "out" : "idle";
       });
-      kenBurns(to);
+      // The old slide keeps its zoom; the new one starts at its natural size.
+      const fromScale = scaleOf(kbEl(cur));
+      stopKB(to);
       const anims: Animation[] = [], temps: HTMLElement[] = [];
       let resolved = false;
       const done = () => {
@@ -190,6 +244,8 @@ export function HeroCore({
         [fromEl, toEl, fromImg].forEach((e) => (e.style.cssText = ""));
         toImg.style.cssText = "";
         stage.style.transform = "";
+        stopKB(cur);
+        startKB(to);
         setBusy(false);
       };
       running.current = { anims, temps, done };
@@ -209,6 +265,7 @@ export function HeroCore({
         dir: d,
         duration: dur,
         origin: origin.current,
+        fromScale,
         track: (a) => (anims.push(a), a),
         temp: (el) => (temps.push(el), el),
       };
@@ -219,14 +276,14 @@ export function HeroCore({
           if (running.current?.done === done) finish();
         });
     },
-    [n, effect, dur, kenBurns],
+    [n, effect, dur, startKB],
   );
 
   // First slide
   useEffect(() => {
-    const s = slideEl(0);
+    const s = slideEl(start);
     if (s) s.dataset.state = "on";
-    kenBurns(0);
+    startKB(start);
     return () => finish();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -248,10 +305,10 @@ export function HeroCore({
   // Autoplay with a progress bar on the active dot; it holds while paused, hovered, off-screen or mid-change.
   const busyRef = useRef(false);
   busyRef.current = busy;
-  const hold = useRef({ playing, visible, hover });
-  hold.current = { playing, visible, hover };
+  const hold = useRef({ playing, visible, hover, focused });
+  hold.current = { playing, visible, hover, focused };
   useEffect(() => {
-    if (!autoplay || n < 2) return;
+    if (!auto || n < 2) return;
     let raf = 0, last = performance.now(), t = 0;
     const bar = progRef.current[index];
     progRef.current.forEach((b, i) => b && i !== index && (b.style.transform = `scaleX(${i < index ? 1 : 0})`));
@@ -261,17 +318,17 @@ export function HeroCore({
       const dt = Math.min(100, now - last);
       last = now;
       const h = hold.current;
-      if (!h.playing || !h.visible || h.hover || busyRef.current) return;
+      if (!h.playing || !h.visible || (pauseOnHover && h.hover) || h.focused || busyRef.current) return;
       t += dt;
-      if (bar) bar.style.transform = `scaleX(${Math.min(1, t / autoplay)})`;
-      if (t >= autoplay) {
+      if (bar) bar.style.transform = `scaleX(${Math.min(1, t / wait)})`;
+      if (t >= wait) {
         cancelAnimationFrame(raf);
         go(index + 1, 1, { x: 1, y: 0.5 });
       }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [autoplay, n, index, go]);
+  }, [auto, wait, pauseOnHover, n, index, go]);
 
   // Keyboard (when focus is inside) and swipe.
   const swipe = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -295,6 +352,8 @@ export function HeroCore({
       style={{ ["--ab-hero-h" as string]: height, ["--ab-hero-accent" as string]: accent, ["--ab-hero-shade" as string]: shade, ...style }}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
       onPointerLeave={() => setHover(false)}
+      onFocus={(e) => (e.target as HTMLElement).matches?.(":focus-visible") && setFocused(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocused(false)}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") go(index + 1, 1, { x: 1, y: 0.5 });
         else if (e.key === "ArrowLeft") go(index - 1, -1, { x: 0, y: 0.5 });
@@ -307,6 +366,7 @@ export function HeroCore({
 [data-ab-hero] .ab-hero-slide[data-state=on],[data-ab-hero] .ab-hero-slide[data-state=in],[data-ab-hero] .ab-hero-slide[data-state=out]{visibility:visible}
 [data-ab-hero] .ab-hero-slide[data-state=in]{z-index:2}
 [data-ab-hero] .ab-hero-slide[data-state=out]{z-index:1}
+[data-ab-hero] .ab-hero-kb{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
 [data-ab-hero] .ab-hero-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none}
 [data-ab-hero] .ab-hero-fx{position:absolute;inset:0;z-index:3;pointer-events:none}
 [data-ab-hero]::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,calc(var(--ab-hero-shade) * .45)) 0%,transparent 28%,transparent 45%,rgba(0,0,0,var(--ab-hero-shade)) 100%)}
@@ -369,17 +429,19 @@ ${effect.css ?? ""}`}
           <div
             key={i}
             className="ab-hero-slide"
-            data-state={i === 0 ? "on" : "idle"}
+            data-state={i === start ? "on" : "idle"}
             role="group"
             aria-roledescription="slide"
             aria-label={L.slide(i + 1, n)}
             aria-hidden={i !== index}
           >
-            <img src={s.image} alt={s.alt ?? ""} draggable={false} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
+            <div className="ab-hero-kb">
+              <img src={s.image} alt={s.alt ?? ""} draggable={false} loading={i === start || i === (start + 1) % n ? "eager" : "lazy"} decoding="async" />
+            </div>
           </div>
         ))}
       </div>
-      <div className="ab-hero-copy" key={index} aria-live={playing ? "off" : "polite"}>
+      <div className="ab-hero-copy" key={index} aria-live={auto && playing ? "off" : "polite"}>
         <h2 className="ab-hero-title">
           {typeof slides[index].title === "string"
             ? (slides[index].title as string).split("\n").map((line, k) => (
@@ -422,11 +484,14 @@ ${effect.css ?? ""}`}
           </span>
         </button>
       ) : null}
-      {n > 1 ? (
+      {n > 1 && (showCounter || showProgress || showArrows || (auto && showPause)) ? (
         <div className="ab-hero-bar">
-          <span className="ab-hero-count" aria-hidden="true">
-            <b>{pad(index + 1)}</b> / {pad(n)}
-          </span>
+          {showCounter ? (
+            <span className="ab-hero-count" aria-hidden="true">
+              <b>{pad(index + 1)}</b> / {pad(n)}
+            </span>
+          ) : null}
+          {showProgress ? (
           <div className="ab-hero-dots">
             {slides.map((s, i) => (
               <button
@@ -442,13 +507,16 @@ ${effect.css ?? ""}`}
                   ref={(el) => {
                     if (el) progRef.current[i] = el;
                   }}
-                  style={{ transform: autoplay ? (i < index ? "scaleX(1)" : "scaleX(0)") : i === index ? "scaleX(1)" : "scaleX(0)" }}
+                  style={{ transform: auto ? (i < index ? "scaleX(1)" : "scaleX(0)") : i === index ? "scaleX(1)" : "scaleX(0)" }}
                 />
               </button>
             ))}
           </div>
+          ) : (
+            <span style={{ flex: 1 }} />
+          )}
           <div className="ab-hero-btns">
-            {autoplay ? (
+            {auto && showPause ? (
               <button type="button" className="ab-hero-btn" aria-label={playing ? L.pause : L.play} onClick={() => setPlaying((p) => !p)}>
                 {playing ? (
                   <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1" /><rect x="9.4" y="3" width="2.6" height="10" rx="1" /></svg>
@@ -457,12 +525,16 @@ ${effect.css ?? ""}`}
                 )}
               </button>
             ) : null}
-            <button type="button" className="ab-hero-btn" aria-label={L.prev} onClick={() => go(index - 1, -1, { x: 0, y: 0.5 })}>
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" /></svg>
-            </button>
-            <button type="button" className="ab-hero-btn" aria-label={L.next} onClick={() => go(index + 1, 1, { x: 1, y: 0.5 })}>
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
-            </button>
+            {showArrows ? (
+              <>
+                <button type="button" className="ab-hero-btn" aria-label={L.prev} onClick={() => go(index - 1, -1, { x: 0, y: 0.5 })}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" /></svg>
+                </button>
+                <button type="button" className="ab-hero-btn" aria-label={L.next} onClick={() => go(index + 1, 1, { x: 1, y: 0.5 })}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+                </button>
+              </>
+            ) : null}
           </div>
         </div>
       ) : null}
