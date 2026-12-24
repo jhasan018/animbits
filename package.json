@@ -1,6 +1,6 @@
 {
   "name": "animbits",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Animation components for custom React and Next.js sites: page transitions, scroll stories, forms and more, with correct Bangla and Indic text.",
   "homepage": "https://animbits.vercel.app",
   "repository": {
